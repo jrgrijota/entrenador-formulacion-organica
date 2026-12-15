@@ -1,6 +1,6 @@
 # Entrenador de formulación orgánica
 
-Herramienta para practicar la formulación y la nomenclatura de química orgánica: se construye la molécula pieza a pieza o se escribe su nombre. Sin cuentas: el progreso se guarda solo en el navegador. Solo en español por ahora.
+Herramienta para practicar la formulación y la nomenclatura de química orgánica: se construye la molécula pieza a pieza o se escribe su nombre. Sin cuentas: el progreso se guarda solo en el navegador.
 
 Nomenclatura según las recomendaciones de la IUPAC de 2013.
 
@@ -24,6 +24,7 @@ Archivos:
 - `js/org-datos.js`: el banco, generado con `herramientas/gen-organica.js` (lista revisada a mano; cada nombre se lee y se vuelve a nombrar) y `herramientas/geo3d.py` (forma 3D con RDKit).
 - `js/org-dibujo.js`: constructor, estructuras semidesarrollada y esquemática y visor 3D.
 - `js/org-app.js`: interfaz. `js/org-hoja.js`: hoja imprimible.
+- `js/org-lengua.js`, `js/i18n.js` y `js/i18n-xx.js`: idiomas (ver abajo).
 - `herramientas/probar-organica.js`: pruebas del motor (`node herramientas/probar-organica.js`).
 - `herramientas/capturas-organica.mjs`: prueba en escritorio y móvil con capturas.
 
@@ -34,3 +35,12 @@ Letra Fredoka (SIL Open Font License).
 - `css/simulaciencia.css` y `js/simulaciencia.js`: lo común con SimulaCiencia (cuatro temas en Ajustes, cabecera, ayuda «?», enlace para clase 🔗, sello en vertical). Son iguales en los dos entrenadores (inorgánica y orgánica): si se cambian, se copian a los dos. `js/estadisticas.js`: estadísticas sin cookies (GoatCounter), igual que en las simulaciones.
 
 Tema por enlace: `?tema=oscuro|claro|simulaciencia|contraste`. Licencias: código MIT (`LICENSE`), contenido CC BY-SA 4.0 (`LICENSE-CONTENT.md`).
+
+## Idiomas
+
+Español (por defecto), inglés, catalán, valenciano, euskera, gallego y portugués de Brasil, con `?lang=en|ca|va|eu|gl|pt` (lo mismo que las simulaciones de SimulaCiencia). El enlace para clase y el de la hoja guardan el idioma.
+
+- `js/i18n.js`: el de las simulaciones. Los textos de la interfaz y de las explicaciones se escriben en español y `js/i18n-xx.js` da su traducción (clave = texto en español).
+- `js/org-lengua.js`: el motor pone nombre y lee nombres en español; este archivo pasa el nombre español al idioma activo (raíces, sufijos, «ácido X» / «X acid» / «azido X», ésteres, benceno, tolueno…) y el nombre que escribe el alumnado al español. El orden alfabético de los prefijos se hace con los nombres del idioma («chloro» antes que «cyano»). En euskera, si falta el artículo final (-a) se da por bueno con una nota.
+- Teclas rápidas de Nombrar adaptadas a cada idioma (por ejemplo, «ane», «ene», «yne» en inglés).
+- Prueba: `node herramientas/probar-organica.js` (español). Los 677 nombres del banco se generan y se vuelven a leer bien en los siete idiomas.

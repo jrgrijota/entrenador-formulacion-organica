@@ -4,12 +4,12 @@
 /* Panel lateral */
 .curso-sel { display: flex; background: var(--hundido); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
 .curso-sel button { flex: 1; border: 0; background: transparent; color: var(--muted); font-size: 15.5px; padding: 6px 0; border-radius: 9px; }
-.curso-sel button.on { background: #3a3e8c; color: #fff; font-weight: 600; }
+.curso-sel button.on { background: #154a70; color: #fff; font-weight: 600; }
 .mas-bach { font-size: 14.5px; color: var(--muted); line-height: 1.35; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
 .opcion-lado { display: flex; align-items: center; gap: 9px; font-size: 16px; padding: 8px 0 0; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.06); }
 
 /* Constructor por piezas */
-.constructor { position: relative; background: #fff; border: 3px solid #d9ccb3; border-radius: 18px; padding: 6px 10px 4px; }
+.constructor { position: relative; background: #fff; border: 3px solid #b9cfe2; border-radius: 18px; padding: 6px 10px 4px; }
 .constructor.ok { border-color: var(--ok); background: #f3fffa; }
 .constructor .rotulo { position: absolute; top: 9px; left: 16px; font-size: 14.5px; color: var(--paper-muted); }
 .constructor .rotulo-der { left: auto; right: 16px; text-align: right; }
@@ -18,22 +18,22 @@
 .semi-viva .que { font-size: 15px; color: var(--paper-muted); white-space: nowrap; }
 .semi-viva .f { font-size: 38px; font-weight: 600; letter-spacing: .3px; white-space: nowrap; }
 .semi-viva .o { color: var(--oxi); }
-.semi-viva .r { color: #6b5fd0; }
-.semi-viva .g { color: #b9b0c9; font-weight: 500; }
+.semi-viva .r { color: #2b78c2; }
+.semi-viva .g { color: #97adc0; font-weight: 500; }
 
 .paleta { display: flex; gap: 14px; margin-top: 12px; align-items: flex-end; flex-wrap: wrap; }
 .grupo-p { display: flex; flex-direction: column; gap: 4px; }
 .grupo-p > span { font-size: 13.5px; color: var(--paper-muted); padding-left: 2px; }
 .grupo-p > div { display: flex; gap: 6px; }
-.pieza { height: 46px; min-width: 46px; border: 0; border-radius: 12px; background: #fff; color: var(--paper-ink); font-size: 20px; font-weight: 600; padding: 0 12px; box-shadow: 0 3px 0 #cbbd9f; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pieza { height: 46px; min-width: 46px; border: 0; border-radius: 12px; background: #fff; color: var(--paper-ink); font-size: 20px; font-weight: 600; padding: 0 12px; box-shadow: 0 3px 0 #a3bdd4; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pieza small { font-size: 13.5px; font-weight: 500; color: var(--paper-muted); }
-.pieza.c { background: #e7e4f2; }
+.pieza.c { background: #dfe8f1; }
 .pieza.o { background: #ffe1db; color: #a3291a; }
 .pieza.n { background: #dde7ff; color: #23439c; }
 .pieza.x { background: #d9f3e5; color: #17663f; }
 .pieza.on { outline: 3px solid var(--carbono); outline-offset: 1px; }
-.pieza.deshacer { background: #efe5d2; margin-left: auto; }
-.pieza:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbbd9f; }
+.pieza.deshacer { background: #d1e1ef; margin-left: auto; }
+.pieza:active { transform: translateY(2px); box-shadow: 0 1px 0 #a3bdd4; }
 
 /* Estructura en la tarjeta (Nombrar) */
 .estructura { background: #fff; border: 2px solid var(--paper-line); border-radius: 16px; padding: 4px 10px; margin: 6px 0 12px; display: flex; align-items: center; justify-content: center; position: relative; }
@@ -43,7 +43,7 @@
 /* Ver por qué: vistas */
 .vistas { display: flex; background: var(--hundido); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-left: auto; align-self: center; }
 .vistas button { border: 0; background: transparent; color: var(--muted); font-size: 15px; padding: 5px 13px; border-radius: 999px; }
-.vistas button.on { background: #3a3e8c; color: #fff; font-weight: 600; }
+.vistas button.on { background: #154a70; color: #fff; font-weight: 600; }
 .montaje .cab b.nom { font-size: 19px; }
 .montaje .cab b.mal { color: #ff9c9c; }
 .montaje .cab b.bien { color: var(--ok); }
@@ -56,7 +56,7 @@
 
 /* Leyenda de los H */
 .leyenda-h { display: inline-flex; align-items: center; gap: 6px; }
-.leyenda-h i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #d9ccb3; display: inline-grid; place-items: center; font-size: 11px; font-style: normal; color: var(--hpal); background: #fff; }
+.leyenda-h i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #b9cfe2; display: inline-grid; place-items: center; font-size: 11px; font-style: normal; color: var(--hpal); background: #fff; }
 
 @media (min-width: 761px) and (max-height: 900px) {
   .con-porque .estructura { margin: 4px 0 8px; }
@@ -84,8 +84,8 @@
 /* ---------- Construcción ---------- */
 .lado .familia { padding: 5px 0; }
 .opcion-lado { width: 100%; background: transparent; border: 0; border-top: 1px solid rgba(255,255,255,.06); color: var(--text); font-family: inherit; text-align: left; }
-.opcion-lado.off { color: #9a9ecf; }
-.opcion-lado.off .check { background: transparent; border-color: #6b70a8; color: transparent; }
+.opcion-lado.off { color: #9dbdd8; }
+.opcion-lado.off .check { background: transparent; border-color: #5f8db3; color: transparent; }
 .constructor .lienzo { width: 100%; height: auto; max-height: 300px; touch-action: manipulation; }
 .constructor .t-ato, .constructor .t-enl, .constructor .t-mas { cursor: pointer; }
 .constructor .t-ato:focus-visible circle, .constructor .t-mas:focus-visible circle { stroke: #ffb800; stroke-width: 4; }
@@ -97,7 +97,7 @@
 .aro-nuevo { animation: aro-nuevo .5s ease-out 1; transform-box: fill-box; transform-origin: center; }
 @keyframes aro-nuevo { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: .9; } }
 .constructor.bad { border-color: var(--bad); }
-.constructor.sol { border-color: #b8acd8; background: #f6f2ff; }
+.constructor.sol { border-color: #a9c6de; background: #f1f7fc; }
 .semi-viva { flex-wrap: wrap; }
 .semi-viva .f { white-space: normal; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
 .semi-viva .f.larga { font-size: 29px; }
@@ -107,7 +107,7 @@
 .ayuda-cons { margin: 8px 2px 0; font-size: 14.5px; color: var(--paper-muted); }
 .paleta { row-gap: 8px; }
 .pieza[aria-pressed="true"] { outline: 3px solid var(--carbono); outline-offset: 1px; }
-.pieza.util { background: #efe5d2; font-size: 16px; }
+.pieza.util { background: #d1e1ef; font-size: 16px; }
 .paleta .utiles { margin-left: auto; display: flex; gap: 6px; align-items: flex-end; }
 .pieza.deshacer { margin-left: 0; }
 .pieza:disabled { opacity: .45; cursor: default; }
@@ -115,9 +115,9 @@
 .estructura svg text, .montaje svg text { font-family: 'Fredoka', system-ui, sans-serif; }
 .estructura .vista-q { position: absolute; top: 8px; right: 14px; font-size: 14.5px; color: var(--paper-muted); }
 .teclas-nom { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.teclas-nom button { height: 42px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: #fff; color: var(--paper-ink); font-size: 18px; font-weight: 600; box-shadow: 0 3px 0 #cbbd9f; }
-.teclas-nom button.t { background: #e7e4f2; }
-.teclas-nom button:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbbd9f; }
+.teclas-nom button { height: 42px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: #fff; color: var(--paper-ink); font-size: 18px; font-weight: 600; box-shadow: 0 3px 0 #a3bdd4; }
+.teclas-nom button.t { background: #dfe8f1; }
+.teclas-nom button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a3bdd4; }
 .porque h2 .vistas { margin-left: auto; }
 .montaje { display: flex; flex-direction: column; }
 .montaje .cab { gap: 10px; flex-wrap: wrap; text-align: left; }
@@ -208,7 +208,7 @@ dialog .opcion sub { font-size: .7em; }
 .ctrl .cuenta button:disabled { opacity: .4; }
 .interr { width: 42px; height: 24px; border-radius: 999px; background: var(--accent); position: relative; flex: none; transition: background .15s; }
 .interr::after { content: ''; position: absolute; left: 21px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
-.interr.off { background: #3a3e7c; }
+.interr.off { background: #24577f; }
 .interr.off::after { left: 3px; }
 .semilla { display: flex; align-items: center; gap: 8px; }
 .semilla input { font: 600 22px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; background: var(--hundido); border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; color: var(--title); width: 104px; text-transform: uppercase; }
@@ -218,7 +218,7 @@ dialog .opcion sub { font-size: .7em; }
 .nota-hoja b { color: var(--text); font-weight: 500; }
 
 /* La página: medidas reales de un A4, encogida en pantalla */
-.a4 { width: 210mm; min-height: 297mm; flex: none; zoom: .58; background: #fff; color: #111; border-radius: 3px; box-shadow: 0 6px 0 #b6b2c8, 0 22px 50px rgba(0,0,0,.4); padding: 14mm 15mm 10mm; font: 10.5pt/1.25 system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; position: relative; }
+.a4 { width: 210mm; min-height: 297mm; flex: none; zoom: .58; background: #fff; color: #111; border-radius: 3px; box-shadow: 0 6px 0 #a9c6de, 0 22px 50px rgba(0,0,0,.4); padding: 14mm 15mm 10mm; font: 10.5pt/1.25 system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; position: relative; }
 .a4.fuera { display: none; }
 .a4 .rot { position: absolute; top: -34px; left: 0; font-family: Fredoka, sans-serif; color: var(--muted); font-size: 25px; white-space: nowrap; }
 .a4 .cabh { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; border-bottom: .5mm solid #111; padding-bottom: 2mm; }

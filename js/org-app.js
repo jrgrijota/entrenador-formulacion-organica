@@ -575,7 +575,7 @@
     $('c-sentido').textContent = 'FIN'; $('c-fam').hidden = true; $('c-contador').textContent = '';
     var pg = $('c-pregunta'); pg.className = 'formula-gigante nombre';
     pg.textContent = max === 0 ? 'Fin de la ronda' : (ganadores.length > 1 ? 'Empate: ' + ganadores.join(' y ') : '¡Gana el ' + ganadores[0] + '!');
-    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#1d1838"><small>Equipo ' + o[0] + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
+    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#0b2236"><small>Equipo ' + o[0] + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
     $('porque-clase').innerHTML = '<h2>Ronda terminada</h2><p class="espera">Pulsa «Otra ronda» para empezar de cero.</p>';
     $('c-siguiente').textContent = 'Otra ronda →';
   }
@@ -633,6 +633,7 @@
     var u = location.origin + location.pathname + '?familias=' + famParam() + '&sentido=' + G.sentido + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + (G.antigua ? '&antigua=1' : '') + (G.verH ? '' : '&h=0');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
+  window.ENLACE_CLASE = enlaceClase;
   $('btn-ajustes').onclick = function () {
     $('aj-antigua').checked = G.antigua; $('aj-h').checked = G.verH;
     $('aj-enlace').value = enlaceClase();

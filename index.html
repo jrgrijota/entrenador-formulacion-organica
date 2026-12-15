@@ -6,28 +6,45 @@
 <title>Entrenador de formulación orgánica</title>
 <meta name="claude:search" content="Entrenador para practicar la formulación y nomenclatura de química orgánica de 4.º de ESO y Bachillerato con las recomendaciones de la IUPAC. Para formular se construye la molécula con piezas y la fórmula semidesarrollada se escribe sola; para nombrar se corrige comparando moléculas y se ve la cadena principal iluminada y numerada, también en 3D. Tiene modo reto y modo clase para el proyector.">
 <meta name="description" content="Practica la formulación y nomenclatura de química orgánica (IUPAC): hidrocarburos, alcoholes, aldehídos, cetonas, ácidos, ésteres, aminas, amidas y más. Construye la molécula con piezas. Sin cuentas ni anuncios.">
-<meta name="theme-color" content="#191b4a">
+<meta name="theme-color" content="#0b2236">
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/entrenador.css">
 <link rel="stylesheet" href="css/organica.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z' fill='%23ff9b54' stroke='%230d0f2e' stroke-width='2'/%3E%3Cpath d='M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z' fill='%2358b9ff' stroke='%230d0f2e' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/simulaciencia.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="js/estadisticas.js" data-sim="entrenador-formulacion-organica"></script>
 </head>
 <body>
+<!-- Tema guardado, antes de pintar: Oscuro (Pizarra) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+<script>(function(){var t=null;try{t=localStorage.getItem('entrenador-formulacion-organica-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
 <header>
   <a class="marca" href="./" aria-label="Entrenador de formulación orgánica, inicio">
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z" fill="#ff9b54" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z" fill="#58b9ff" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
+    <svg class="icono-sim" width="46" height="46" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/><path d="M7 26 14 14 21 26 28 14" fill="none" stroke="#eef7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 14 33 22" fill="none" stroke="#eef7ff" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="14" r="3.4" fill="#3b3850" stroke="#071a2b" stroke-width="1.5"/><circle cx="21" cy="26" r="3.4" fill="#3b3850" stroke="#071a2b" stroke-width="1.5"/><circle cx="28" cy="14" r="3.4" fill="#3b3850" stroke="#071a2b" stroke-width="1.5"/><circle cx="33" cy="23" r="4.2" fill="#e5533d" stroke="#071a2b" stroke-width="1.5"/></svg>
     <b class="corta-movil">Entrenador de formulación orgánica</b><b class="solo-movil">Formulación orgánica</b>
   </a>
   <nav class="pestanas" aria-label="Modo">
     <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande" aria-pressed="false">Hoja</button>
   </nav>
-  <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
-  <button type="button" class="icono-btn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-  </button>
+  <div class="botones-sup">
+    <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
+    <button type="button" class="boton-sup" id="btn-enlace" title="Copia un enlace que abre el entrenador tal como está ahora" aria-label="Enlace para clase"><span aria-hidden="true">🔗</span></button>
+    <button type="button" class="boton-sup" id="btn-ayuda" aria-expanded="false" aria-controls="panel-ayuda" title="Cómo funciona" aria-label="Cómo funciona">?</button>
+    <button type="button" class="icono-btn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+    <section class="panel-ayuda" id="panel-ayuda" hidden aria-labelledby="ayuda-tit">
+<div class="cab-ayuda"><h2 id="ayuda-tit">Cómo funciona</h2><button type="button" class="icono-btn" aria-label="Cerrar">✕</button></div>
+      <p><b>Formular:</b> construye la molécula con las piezas. Toca un átomo para elegirlo y pulsa una pieza; los H se ponen solos y la fórmula semidesarrollada se escribe sola.</p>
+      <p><b>Nombrar:</b> escribe el nombre y pulsa <b>Comprobar</b>.</p>
+      <ul>
+        <li><span class="c-ok"></span><b>Verde:</b> correcto con las recomendaciones de la IUPAC.</li>
+        <li><span class="c-amb"></span><b>Ámbar:</b> vale, pero con la norma antigua («butanona», «3-metil-2-butanol»). En Ajustes puedes darla por buena.</li>
+        <li><span class="c-bad"></span><b>Rojo:</b> no es correcto. <b>Ver por qué</b> ilumina y numera la cadena principal, también en 3D.</li>
+      </ul>
+      <p><b>Practicar</b> sin prisa · <b>Reto</b> de 10 con cronómetro · <b>Clase</b> para el proyector, por equipos · <b>Hoja</b> imprimible con soluciones.</p>
+      <p class="teclas-ayuda">Teclado: <b>Intro</b> comprueba y pasa al siguiente. 🔗 copia un enlace que abre el entrenador con tus familias.</p>
+    </section>
+  </div>
 </header>
 
 <!-- ============ PRACTICAR Y RETO ============ -->
@@ -61,7 +78,7 @@
       <button type="button" class="opcion-lado" id="op-esq" role="checkbox"><span class="check" aria-hidden="true">✓</span> Fórmulas esquemáticas al nombrar</button>
     </section>
     <section class="caja racha" aria-live="polite">
-      <svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M22 2 6 28h12l-4 18 20-28H22l4-16z" fill="#ffd84a" stroke="#0d0f2e" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M22 2 6 28h12l-4 18 20-28H22l4-16z" fill="#ffd84a" stroke="#071a2b" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <span class="num" id="racha">0</span><span class="mas" id="racha-mas"></span>
       <span class="txt">aciertos seguidos<br>Mejor racha: <span id="mejor">0</span></span>
     </section>
@@ -122,7 +139,7 @@
     <div class="columna-clase">
       <button type="button" class="reloj" id="c-reloj" aria-label="Cuenta atrás de 30 segundos">
         <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
-          <circle cx="46" cy="46" r="38" fill="none" stroke="#171a42" stroke-width="10"/>
+          <circle cx="46" cy="46" r="38" fill="none" stroke="#0e2b45" stroke-width="10"/>
           <circle id="c-arco" cx="46" cy="46" r="38" fill="none" stroke="#ffd84a" stroke-width="10" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="0" transform="rotate(-90 46 46)"/>
           <text id="c-seg" x="46" y="55" text-anchor="middle" font-family="Fredoka" font-size="26" font-weight="600" fill="#fff">0:30</text>
         </svg>
@@ -165,6 +182,7 @@
 <script src="js/org-dibujo.js"></script>
 <script src="js/org-app.js"></script>
 <script src="js/org-hoja.js"></script>
+<script src="js/simulaciencia.js" data-clave="entrenador-formulacion-organica"></script>
 <script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
 </body>
 </html>

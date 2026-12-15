@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var Q = window.QO;
-  var COL = { C: ['#6e6a8a', '#2b2940', '#1d1b2c'], O: ['#ff8d74', '#c63a25', '#8f2414'], N: ['#8fb0ff', '#2f55c4', '#1b2f7a'], Cl: ['#8fe0a8', '#2a9a57', '#14612a'],
+  var COL = { C: ['#4a6680', '#2b2940', '#1d1b2c'], O: ['#ff8d74', '#c63a25', '#8f2414'], N: ['#8fb0ff', '#2f55c4', '#1b2f7a'], Cl: ['#8fe0a8', '#2a9a57', '#14612a'],
     Br: ['#e6a896', '#a8482c', '#4a1a0c'], I: ['#cfa8f5', '#7a3fb8', '#3d1a66'], F: ['#a8f0e8', '#1f9d93', '#0c5a55'], H: ['#ffffff', '#e9edf1', '#8f9ba6'] };
   var TINTA = { O: '#e5533d', N: '#3d6fe0', Cl: '#1f8a4d', Br: '#a8482c', I: '#7a3fb8', F: '#168f86' };
   var TINTA_OSC = { O: '#ff8f7a', N: '#9db8ff', Cl: '#7fe3a6', Br: '#f0a58c', I: '#d3b0ff', F: '#7fe8de' };
@@ -187,8 +187,8 @@
           var dh = a.ar ? 50 : Math.abs(d[0]) > .9 ? 56 : 52, hx = p[0] + d[0] * dh, hy = p[1] + d[1] * dh;
           for (var k = 0; k < P.length; k++) if (k !== i && Math.hypot(P[k][0] - hx, P[k][1] - hy) < 34) return;
           n--;
-          hs += '<line x1="' + (p[0] + d[0] * (r - 2)) + '" y1="' + (p[1] + d[1] * (r - 2)) + '" x2="' + (hx - d[0] * 13) + '" y2="' + (hy - d[1] * 13) + '" stroke="#d9ccb3" stroke-width="3" stroke-linecap="round"/>' +
-            '<circle cx="' + hx + '" cy="' + hy + '" r="13.5" fill="#fff" stroke="#d9ccb3" stroke-width="1.8"/><text x="' + hx + '" y="' + (hy + 5) + '" text-anchor="middle" font-size="14" font-weight="600" fill="#b3a993">H</text>';
+          hs += '<line x1="' + (p[0] + d[0] * (r - 2)) + '" y1="' + (p[1] + d[1] * (r - 2)) + '" x2="' + (hx - d[0] * 13) + '" y2="' + (hy - d[1] * 13) + '" stroke="#b9cfe2" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="' + hx + '" cy="' + hy + '" r="13.5" fill="#fff" stroke="#b9cfe2" stroke-width="1.8"/><text x="' + hx + '" y="' + (hy + 5) + '" text-anchor="middle" font-size="14" font-weight="600" fill="#b3a993">H</text>';
           caja(hx, hy, 15);
         });
       }
@@ -212,7 +212,7 @@
       if (d && Q.VAL[m.a[this.sel].e] > 1) {
         var s = paso(d) * .64, gx = P[this.sel][0] + d[0] * s, gy = P[this.sel][1] + d[1] * s, libreG = true;
         for (var k = 0; k < P.length; k++) if (Math.hypot(P[k][0] - gx, P[k][1] - gy) < 46) libreG = false;
-        if (libreG) { ato += '<g class="t-mas" data-mas="1" tabindex="0" role="button" aria-label="Añadir un carbono"><circle cx="' + gx + '" cy="' + gy + '" r="22" fill="#fffaf0" stroke="#c9bda4" stroke-width="2.5" stroke-dasharray="6 5"/><text x="' + gx + '" y="' + (gy + 7) + '" text-anchor="middle" font-size="18" font-weight="600" fill="#a89c82">+C</text></g>'; caja(gx, gy, 26); }
+        if (libreG) { ato += '<g class="t-mas" data-mas="1" tabindex="0" role="button" aria-label="Añadir un carbono"><circle cx="' + gx + '" cy="' + gy + '" r="22" fill="#fffaf0" stroke="#a3bdd4" stroke-width="2.5" stroke-dasharray="6 5"/><text x="' + gx + '" y="' + (gy + 7) + '" text-anchor="middle" font-size="18" font-weight="600" fill="#8fa9be">+C</text></g>'; caja(gx, gy, 26); }
       }
     }
     var mw = o.minW || 760, mh = o.minH || 200, w = x1 - x0 + 24, h = y1 - y0 + 16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -343,7 +343,7 @@
     Q.prep(mol);
     o = o || {};
     var vista = o.vista === 'esq' ? 'esq' : 'semi', fs = o.fs || 26, osc = !!o.oscuro;
-    var tinta = osc ? '#fff' : '#24203f', apagado = osc ? '#8f93c6' : '#24203f';
+    var tinta = osc ? '#fff' : '#13304a', apagado = osc ? '#8fb3d0' : '#13304a';
     var arom = mol.a.some(function (a) { return a.ar; }), cicl = arom ? null : Q.anilloSimple(mol);
     var ring = arom || cicl ? Q.nombrar(mol) : null;
     var anillo = ring && ring.anillo ? ring.cadena : (arom ? anilloOrden(mol) : cicl);
@@ -542,7 +542,7 @@
         }
         if (vista === 'esq') { bx = lejos.x + (lejos.x >= padre.x ? 1 : -1) * (ancho(r.txt, 14) / 2 + 10); by = lejos.y + (lejos.y >= padre.y ? 16 : -8); }
       }
-      s += '<text x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" text-anchor="middle" font-size="14.5" font-style="italic" fill="' + (osc ? '#b9bde8' : '#645d82') + '">' + esc(r.txt) + '</text>';
+      s += '<text x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" text-anchor="middle" font-size="14.5" font-style="italic" fill="' + (osc ? '#b5d3ec' : '#4a6680') + '">' + esc(r.txt) + '</text>';
       caja(bx - ancho(r.txt, 14) / 2 - 4, by - 14, bx + ancho(r.txt, 14) / 2 + 4, by + 6);
     });
     var mg = o.margen == null ? 16 : o.margen, W = x1 - x0 + 2 * mg, H = y1 - y0 + 2 * mg, z = o.zoom || 1;
@@ -602,19 +602,19 @@
           var offs = x.b[2] === 2 ? [-s * .12, s * .12] : x.b[2] === 3 ? [-s * .2, 0, s * .2] : x.b[2] === 1.5 ? [-s * .07, s * .1] : [0];
           offs.forEach(function (f, q) {
             g.lineCap = 'butt';
-            [['#0b0d2a', wd + 2.2], [x.b[2] === 1.5 && q === 1 ? '#8a93b8' : '#cfd8e0', wd * (x.b[2] === 1.5 && q === 1 ? .55 : 1)]].forEach(function (c) { g.strokeStyle = c[0]; g.lineWidth = c[1]; g.beginPath(); g.moveTo(a[0] + nx * f, a[1] + ny * f); g.lineTo(b[0] + nx * f, b[1] + ny * f); g.stroke(); });
+            [['#071a2b', wd + 2.2], [x.b[2] === 1.5 && q === 1 ? '#8fb0cb' : '#cfd8e0', wd * (x.b[2] === 1.5 && q === 1 ? .55 : 1)]].forEach(function (c) { g.strokeStyle = c[0]; g.lineWidth = c[1]; g.beginPath(); g.moveTo(a[0] + nx * f, a[1] + ny * f); g.lineTo(b[0] + nx * f, b[1] + ny * f); g.stroke(); });
           });
         } else {
           var p = pr(T[x.i]), e = el[x.i], r = s * RB[e] * p[2], c = COL[e], gr = g.createRadialGradient(p[0] - r * .35, p[1] - r * .4, r * .08, p[0], p[1], r);
           gr.addColorStop(0, e === 'C' ? '#c9d0d6' : c[0]); gr.addColorStop(.45, e === 'C' ? '#858f99' : c[1]); gr.addColorStop(1, e === 'C' ? '#363d45' : c[2]);
-          g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); g.strokeStyle = '#0b0d2a'; g.lineWidth = 1.2; g.stroke();
+          g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); g.strokeStyle = '#071a2b'; g.lineWidth = 1.2; g.stroke();
           g.fillStyle = 'rgba(8,10,34,' + ((z1 - x.z) / ((z1 - z0) || 1) * .3).toFixed(2) + ')'; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
           if (enC[x.i]) { g.strokeStyle = o.color || '#ffd84a'; g.lineWidth = 3; g.beginPath(); g.arc(p[0], p[1], r + 2.5, 0, 7); g.stroke(); marcas.push([p[0], p[1], r, enC[x.i]]); }
         }
       });
       marcas.forEach(function (q) {
         var bx = q[0] + q[2] * .8 + 7, by = q[1] - q[2] * .8 - 7;
-        g.fillStyle = o.color || '#ffd84a'; g.beginPath(); g.arc(bx, by, 10.5, 0, 7); g.fill(); g.strokeStyle = '#0b0d2a'; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = o.color || '#ffd84a'; g.beginPath(); g.arc(bx, by, 10.5, 0, 7); g.fill(); g.strokeStyle = '#071a2b'; g.lineWidth = 1.5; g.stroke();
         g.fillStyle = o.colorNum || '#3d2a00'; g.font = '700 13px Fredoka, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.numeros ? o.numeros[q[3] - 1] : q[3], bx, by + .5);
       });
     }

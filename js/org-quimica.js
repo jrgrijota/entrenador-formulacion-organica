@@ -12,6 +12,7 @@
   var TERMINAL = { acido: 1, ester: 1, amida: 1, aldehido: 1, nitrilo: 1 };
   var SUF = { acido: 'oico', ester: 'oato', amida: 'amida', nitrilo: 'nitrilo', aldehido: 'al', cetona: 'ona', alcohol: 'ol', amina: 'amina' };
   var GRUPO_TXT = { acido: 'el grupo –COOH', ester: 'el grupo –COO–', amida: 'el grupo –CONH₂', nitrilo: 'el grupo –C≡N', aldehido: 'el grupo –CHO', cetona: 'el C=O', alcohol: 'el C del –OH', amina: 'el C del –NH₂' };
+  var AL_TXT = { acido: 'al grupo –COOH', ester: 'al grupo –COO–', amida: 'al grupo –CONH₂', nitrilo: 'al grupo –C≡N', aldehido: 'al grupo –CHO', cetona: 'al C=O', alcohol: 'al –OH', amina: 'al –NH₂' };
   var GRUPO_CORTO = { acido: '–COOH', ester: '–COO–', amida: '–CONH₂', nitrilo: '–C≡N', aldehido: '–CHO', cetona: 'C=O', alcohol: '–OH', amina: '–NH₂' };
   var ALQ = ['', 'metil', 'etil', 'propil', 'butil', 'pentil', 'hexil'];
   var ALCOXI = ['', 'metoxi', 'etoxi', 'propoxi', 'butoxi'];
@@ -164,7 +165,15 @@
     if (typeof a === 'string') return a < b ? -1 : a > b ? 1 : 0;
     return a - b;
   }
-  function alfa(a, b) { return a.localeCompare(b, 'es'); }
+  // Orden alfabético de los prefijos: en otros idiomas manda el nombre traducido («cyano» va detrás de «chloro»)
+  var OL = raiz.ORG_LENGUA && raiz.ORG_LENGUA.lang !== 'es' ? raiz.ORG_LENGUA : null;
+  function alfa(a, b) { return OL ? OL.sust(a).localeCompare(OL.sust(b), 'en') : a.localeCompare(b, 'es'); }
+  function LX(n) { return OL && n ? OL.LX(n) : n; }
+  // Textos en el idioma activo (i18n.js); sin él, en español
+  function T(k, v) {
+    if (raiz.i18n && raiz.i18n.t) return raiz.i18n.t(k, v);
+    return v ? String(k).replace(/\{(\w+)\}/g, function (m, x) { return x in v ? v[x] : m; }) : k;
+  }
 
   // Cadena lineal de alquilo que empieza en x (viniendo de «desde»): longitud o 0 si no es un alquilo lineal saturado
   function alquiloLineal(m, x, desde, permitido) {
@@ -181,7 +190,18 @@
   }
 
   /* ================= Nombre IUPAC (2013) ================= */
+  // Nombre en el idioma activo; el motor trabaja en español (r.es guarda los nombres españoles)
   function nombrar(m) {
+    var r = nombrarEs(m);
+    if (!OL || r.error) return r;
+    r.es = { nombre: r.nombre, verdes: r.verdes, antiguas: r.antiguas };
+    var uno = function (l) { var o = []; l.forEach(function (x) { x = LX(x); if (o.indexOf(x) < 0) o.push(x); }); return o; };
+    r.nombre = LX(r.nombre); r.verdes = uno(r.verdes); r.antiguas = uno(r.antiguas || []);
+    r.verdes.slice().forEach(function (x) { OL.variantes(x).forEach(function (y) { if (r.verdes.indexOf(y) < 0) r.verdes.push(y); }); });
+    r.nucleo = LX(r.nucleo); r.padre = LX(r.padre);
+    return r;
+  }
+  function nombrarEs(m) {
     prep(m);
     if (!m.a.length) return { error: 'vacía' };
     if (excesos(m).length) return { error: 'valencia' };
@@ -547,21 +567,21 @@
     if ((m = /^(o|m|p|orto|meta|para)-(.+)$/.exec(s))) {
       var l = { o: '1,2', orto: '1,2', m: '1,3', meta: '1,3', p: '1,4', para: '1,4' }[m[1]];
       var r2 = /^(di)?(metil|etil|cloro|bromo|fluoro|yodo)(metil|etil|cloro|bromo|fluoro|yodo)?(benceno|fenol)$/.exec(m[2]);
-      if (!r2) return { error: 'No reconozco ese nombre.' };
+      if (!r2) return { error: T('No reconozco ese nombre.') };
       fl.ant.push('o-m-p'); s = l + '-' + m[2];
     }
     if ((m = /^cianuro de (met|et|prop|but|pent)ilo$/.exec(s))) { fl.ant.push('cianuro'); s = RAIZ[alqDe(m[1]) + 1] + 'anonitrilo'; }
     if ((m = /^((?:di)?(?:met|et|prop|but)il)(?: ((?:met|et|prop|but)il))? eter$/.exec(s))) {
       var a1 = /^(di)?(met|et|prop|but)il$/.exec(m[1]), ks = [alqDe(a1[2])];
       if (a1[1]) ks.push(ks[0]); if (m[2]) ks.push(alqDe(m[2].replace(/il$/, '')));
-      if (ks.length !== 2) return { error: 'Un éter tiene dos grupos unidos al oxígeno.' };
+      if (ks.length !== 2) return { error: T('Un éter tiene dos grupos unidos al oxígeno.') };
       ks.sort(function (a, b) { return a - b; });
       fl.ant.push('éter'); s = (ks[1] > 2 ? '1-' : '') + ALCOXI[ks[0]] + RAIZ[ks[1]] + 'ano';
     }
     if ((m = /^((?:(?:di|tri)?(?:met|et|prop|but)il)+)amina$/.exec(s))) {
       var ks2 = [], re = /(di|tri)?(met|et|prop|but)il/g, x;
       while ((x = re.exec(m[1]))) { for (var q = 0; q < KMULT[x[1] || '']; q++) ks2.push(alqDe(x[2])); }
-      if (ks2.length > 3) return { error: 'Un nitrógeno solo puede llevar tres grupos.' };
+      if (ks2.length > 3) return { error: T('Un nitrógeno solo puede llevar tres grupos.') };
       ks2.sort(function (a, b) { return b - a; });
       var par = ks2.shift(), np = ks2.map(function (k) { return ALQ[k]; });
       var pre = '';
@@ -570,15 +590,15 @@
       fl.ant.push('amina'); s = pre + RAIZ[par] + (par > 2 ? 'an-1-amina' : 'anamina');
     }
     var esp = 'ninguno', ester = 0;
-    if ((m = /^acido (.+)$/.exec(s))) { s = m[1]; esp = 'acido'; if (!/oico$/.test(s)) return { error: 'Un ácido acaba en -oico.' }; }
+    if ((m = /^acido (.+)$/.exec(s))) { s = m[1]; esp = 'acido'; if (!/oico$/.test(s)) return { error: T('Un ácido acaba en -oico.') }; }
     if ((m = /^(.+)oato de (met|et|prop|but|pent|hex)il(o?)$/.exec(s))) { s = m[1] + 'oato'; esp = 'ester'; ester = alqDe(m[2]); if (!m[3]) fl.nota.push('esterilo'); }
-    else if (/ de /.test(s)) return { error: 'No reconozco ese nombre.' };
+    else if (/ de /.test(s)) return { error: T('No reconozco ese nombre.') };
     if (/ /.test(s)) { s = s.replace(/ /g, ''); fl.nota.push('espacios'); }
     var r = leerSust(s, esp);
     if (r.error) return r;
     r.ester = ester; r.fl = fl;
-    if (esp === 'acido' && !(r.suf && r.suf.t === 'acido') && r.padre !== 'benzoico') return { error: 'Un ácido acaba en -oico.' };
-    if (r.suf && r.suf.t === 'acido' && esp !== 'acido') return { error: 'Falta la palabra «ácido» delante.', falta: 'acido' };
+    if (esp === 'acido' && !(r.suf && r.suf.t === 'acido') && r.padre !== 'benzoico') return { error: T('Un ácido acaba en -oico.') };
+    if (r.suf && r.suf.t === 'acido' && esp !== 'acido') return { error: T('Falta la palabra «ácido» delante.'), falta: 'acido' };
     return r;
   }
 
@@ -601,24 +621,24 @@
         continue;
       }
       if (locs && RE_RAIZ.test(s.slice(j))) { oldLocs = locs; i = j; break; }
-      if (locs && /^(benceno|fenol|anilina|benzaldehido|benzoico)/.test(s.slice(j))) return { error: 'Sobran localizadores delante de «' + s.slice(j).replace(/o$/, 'o') + '».' };
+      if (locs && /^(benceno|fenol|anilina|benzaldehido|benzoico)/.test(s.slice(j))) return { error: T('Sobran localizadores delante de «{x}».', { x: s.slice(j) }) };
       break;
     }
     var r0 = resto();
     var cic = /^ciclo(prop|but|pent|hex)(ano|anol|an-1-ol|anona|an-1-ona|eno|-1-eno)$/.exec(r0);
     if (cic) {
-      if (esp === 'acido') return { error: 'Un ácido acaba en -oico.' };
+      if (esp === 'acido') return { error: T('Un ácido acaba en -oico.') };
       return { anillo: true, ciclo: RAIZ.indexOf(cic[1]), sufCiclo: /ol$/.test(cic[2]) ? 'ol' : /ona$/.test(cic[2]) ? 'ona' : /eno$/.test(cic[2]) ? 'eno' : 'ano', padre: 'ciclo', pref: pref, nota: nota };
     }
-    if (/^ciclo/.test(r0)) return { error: 'No reconozco ese ciclo: «' + r0 + '». Los ciclos van del ciclopropano al ciclohexano.' };
+    if (/^ciclo/.test(r0)) return { error: T('No reconozco ese ciclo: «{x}». Los ciclos van del ciclopropano al ciclohexano.', { x: r0 }) };
     var anillo = /^(benceno|fenol|anilina|benzaldehido|benzoico)$/.exec(r0);
     if (anillo) {
-      if (esp === 'acido' && anillo[1] !== 'benzoico') return { error: 'Un ácido acaba en -oico.' };
-      if (anillo[1] === 'benzoico' && esp !== 'acido') return { error: 'Falta la palabra «ácido» delante.', falta: 'acido' };
+      if (esp === 'acido' && anillo[1] !== 'benzoico') return { error: T('Un ácido acaba en -oico.') };
+      if (anillo[1] === 'benzoico' && esp !== 'acido') return { error: T('Falta la palabra «ácido» delante.'), falta: 'acido' };
       return { anillo: true, padre: anillo[1], pref: pref, nota: nota };
     }
     var mr = RE_RAIZ.exec(r0);
-    if (!mr) return { error: r0 ? 'No reconozco «' + r0 + '».' : 'Falta la cadena principal.' };
+    if (!mr) return { error: r0 ? T('No reconozco «{x}».', { x: r0 }) : T('Falta la cadena principal.') };
     var n = RAIZ.indexOf(mr[1]);
     i += mr[0].length;
     var insat = [], suf = null, conA = false;
@@ -633,7 +653,7 @@
         insat.push({ o: mu[2] === 'en' ? 2 : 3, k: KMULT[mu[1] || ''], locs: loc2 });
         i = i2 + mu[0].length;
       }
-      if (!insat.length) return { error: 'Tras «' + mr[1] + '» falta «an», «en» o «in».' };
+      if (!insat.length) return { error: T('Tras «{x}» falta «an», «en» o «in».', { x: mr[1] }) };
     }
     var r1 = resto();
     if (r1 === 'o') { i++; }
@@ -643,15 +663,15 @@
       var ml2 = /^-(\d+(?:,\d+)*)-/.exec(resto()), loc3 = null;
       if (ml2) { loc3 = ml2[1].split(',').map(Number); i += ml2[0].length; }
       var msf = /^(di|tri)?(oico|oato|ol|al|ona|amina|amida|nitrilo)$/.exec(resto());
-      if (!msf) return { error: r1 ? 'No reconozco el final «' + r1 + '».' : 'Falta el final del nombre (-o, -ol, -ona…).' };
+      if (!msf) return { error: r1 ? T('No reconozco el final «{x}».', { x: r1 }) : T('Falta el final del nombre (-o, -ol, -ona…).') };
       var tipo = { oico: 'acido', oato: 'ester', ol: 'alcohol', al: 'aldehido', ona: 'cetona', amina: 'amina', amida: 'amida', nitrilo: 'nitrilo' }[msf[2]];
-      if (tipo === 'ester' && esp !== 'ester') return { error: 'Un éster se nombra «…oato de …ilo».' };
+      if (tipo === 'ester' && esp !== 'ester') return { error: T('Un éster se nombra «…oato de …ilo».') };
       suf = { t: tipo, k: KMULT[msf[1] || ''], locs: loc3 };
       i = s.length;
       void oo;
     }
-    if (i !== s.length) return { error: 'No reconozco el final del nombre.' };
-    if (esp === 'ester' && !(suf && suf.t === 'ester')) return { error: 'Un éster se nombra «…oato de …ilo».' };
+    if (i !== s.length) return { error: T('No reconozco el final del nombre.') };
+    if (esp === 'ester' && !(suf && suf.t === 'ester')) return { error: T('Un éster se nombra «…oato de …ilo».') };
     void conA;
     return { n: n, pref: pref, insat: insat, suf: suf, oldLocs: oldLocs, nota: nota };
   }
@@ -667,10 +687,10 @@
       if (sp.sufCiclo === 'ona') { var ox = atomo(m, 'O'); enlace(m, cad[0], ox, 2); }
       sp.pref.forEach(function (p) { p.L.forEach(function (l) {
         if (e2) return;
-        if (l === 'n' || l < 1 || l > nc) { e2 = 'En el ' + 'ciclo' + RAIZ[nc] + 'ano los localizadores van del 1 al ' + nc + '.'; return; }
+        if (l === 'n' || l < 1 || l > nc) { e2 = T('En el {c} los localizadores van del 1 al {n}.', { c: LX('ciclo' + RAIZ[nc] + 'ano'), n: nc }); return; }
         sustEn(m, cad[l - 1], p.s);
       }); });
-      if (!e2 && excesos(m).length) e2 = 'Demasiados grupos en un mismo carbono del anillo.';
+      if (!e2 && excesos(m).length) e2 = T('Demasiados grupos en un mismo carbono del anillo.');
       if (e2) return { error: e2 };
       return { mol: m, cadena: cad };
     }
@@ -679,8 +699,8 @@
       for (a = 0; a < 6; a++) enlace(m, cad[a], cad[(a + 1) % 6], 1.5);
       var ocupado = {};
       var poner = function (loc, fn) {
-        if (loc < 1 || loc > 6) { err = 'En el benceno los localizadores van del 1 al 6.'; return; }
-        if (ocupado[loc]) { err = 'Dos grupos en el carbono ' + loc + ' del anillo.'; return; }
+        if (loc < 1 || loc > 6) { err = T('En el benceno los localizadores van del 1 al 6.'); return; }
+        if (ocupado[loc]) { err = T('Dos grupos en el carbono {n} del anillo.', { n: loc }); return; }
         ocupado[loc] = 1; fn(cad[loc - 1]);
       };
       if (sp.padre !== 'benceno') poner(1, function (c) { grupoEn(m, c, { benzoico: 'acido', benzaldehido: 'aldehido', fenol: 'oh', anilina: 'nh2' }[sp.padre]); });
@@ -693,8 +713,8 @@
     var bo = {};
     sp.insat.forEach(function (u) {
       u.L.forEach(function (l) {
-        if (l < 1 || l >= n) { err = 'El localizador ' + l + ' no cabe: la cadena tiene ' + n + ' C.'; return; }
-        if (bo[l]) { err = 'Dos enlaces múltiples en el mismo sitio (' + l + ').'; return; }
+        if (l < 1 || l >= n) { err = T('El localizador {l} no cabe: la cadena tiene {n} C.', { l: l, n: n }); return; }
+        if (bo[l]) { err = T('Dos enlaces múltiples en el mismo sitio ({n}).', { n: l }); return; }
         bo[l] = u.o; m.b[l - 1][2] = u.o;
       });
     });
@@ -705,9 +725,9 @@
       var t = sp.suf.t;
       sp.suf.L.forEach(function (l) {
         if (err) return;
-        if (l < 1 || l > n) { err = 'El localizador ' + l + ' no cabe: la cadena tiene ' + n + ' C.'; return; }
-        if (TERMINAL[t] && l !== 1 && l !== n) { err = 'Ese grupo solo puede ir en un extremo de la cadena.'; return; }
-        if (t === 'cetona' && (l === 1 || l === n)) { err = 'Un C=O en el extremo de la cadena es un aldehído (-al), no una cetona.'; return; }
+        if (l < 1 || l > n) { err = T('El localizador {l} no cabe: la cadena tiene {n} C.', { l: l, n: n }); return; }
+        if (TERMINAL[t] && l !== 1 && l !== n) { err = T('Ese grupo solo puede ir en un extremo de la cadena.'); return; }
+        if (t === 'cetona' && (l === 1 || l === n)) { err = T('Un C=O en el extremo de la cadena es un aldehído (-al), no una cetona.'); return; }
         var c = cad[l - 1];
         if (t === 'ester') { grupoEn(m, c, 'cetonaO'); var o = atomo(m, 'O'); enlace(m, c, o, 1); var prev = o; for (var q = 0; q < sp.ester; q++) { var cc = atomo(m, 'C'); enlace(m, prev, cc, 1); prev = cc; } }
         else if (t === 'amida') { grupoEn(m, c, 'cetonaO'); nN = atomo(m, 'N'); enlace(m, c, nN, 1); }
@@ -720,12 +740,12 @@
       p.L.forEach(function (l) {
         if (err) return;
         if (l === 'n') {
-          if (nN == null) { err = 'El localizador N solo vale para aminas y amidas.'; return; }
-          if (p.s.t !== 'alq') { err = 'En el N solo pueden ir ramas.'; return; }
+          if (nN == null) { err = T('El localizador N solo vale para aminas y amidas.'); return; }
+          if (p.s.t !== 'alq') { err = T('En el N solo pueden ir ramas.'); return; }
           sustEn(m, nN, p.s); return;
         }
         l = +l;
-        if (l < 1 || l > n) { err = 'El localizador ' + l + ' no cabe: la cadena tiene ' + n + ' C.'; return; }
+        if (l < 1 || l > n) { err = T('El localizador {l} no cabe: la cadena tiene {n} C.', { l: l, n: n }); return; }
         sustEn(m, cad[l - 1], p.s);
       });
     });
@@ -733,7 +753,7 @@
     var ex = excesos(m);
     if (ex.length) {
       var c0 = ex.filter(function (x) { return cad.indexOf(x) >= 0; })[0];
-      return { error: c0 != null ? 'Con ese nombre, el carbono ' + (cad.indexOf(c0) + 1) + ' tendría más de 4 enlaces.' : 'Con ese nombre, algún átomo tendría demasiados enlaces.', valencia: true };
+      return { error: c0 != null ? T('Con ese nombre, el carbono {n} tendría más de 4 enlaces.', { n: cad.indexOf(c0) + 1 }) : T('Con ese nombre, algún átomo tendría demasiados enlaces.'), valencia: true };
     }
     return { mol: m, cadena: cad, nN: nN };
   }
@@ -781,7 +801,7 @@
     if (!sp.anillo) {
       if (sp.oldLocs) {
         var ol = sp.oldLocs.map(Number), dest = sp.insat.filter(function (u) { return !u.locs; })[0] || (sp.suf && !sp.suf.locs && !TERMINAL[sp.suf.t] ? sp.suf : null);
-        if (!dest) return { error: 'Sobran localizadores delante de «' + RAIZ[sp.n] + '».' };
+        if (!dest) return { error: T('Sobran localizadores delante de «{x}».', { x: RAIZ[sp.n] }) };
         dest.locs = ol; sp.fl.ant.push('localizadores delante');
       }
       sp.insat.forEach(function (u) {
@@ -792,7 +812,7 @@
         var t = sp.suf.t;
         if (TERMINAL[t]) {
           if (sp.suf.locs) sp.fl.nota.push('loc-terminal');
-          if (sp.suf.k > 2) err = 'Ese grupo solo puede ir en los extremos: como mucho dos.';
+          if (sp.suf.k > 2) err = T('Ese grupo solo puede ir en los extremos: como mucho dos.');
           sp.suf.L = sp.suf.k === 2 ? [1, n] : [1];
         } else if (sp.suf.locs) { if (sp.suf.locs.length !== sp.suf.k) err = mensajeMult(sp.suf.locs.length, sp.suf.k, SUF[t]); sp.suf.L = sp.suf.locs; }
         else faltan.push({ it: sp.suf, op: opcionesPara('suf', sp.suf.k, t === 'cetona' ? 2 : 1, t === 'cetona' ? n - 1 : n, false) });
@@ -820,13 +840,13 @@
     });
     if (!cands.length) cands = largas;
     if (cands.length) faltan.forEach(function (f, i) { f.it.L = cands[0].Ls[i]; });
-    if (!cands.length) return { error: ultimoErr || 'Ese nombre no corresponde a ninguna molécula.' };
+    if (!cands.length) return { error: ultimoErr || T('Ese nombre no corresponde a ninguna molécula.') };
     return { sp: sp, cands: cands, faltaLoc: faltan.length > 0, unico: cands.length === 1 };
   }
   function mensajeMult(nl, k, nom) {
     var pal = ['', '', 'di', 'tri', 'tetra'][nl] || '';
-    if (nl > k) return 'Hay ' + nl + ' localizadores: hace falta «' + pal + nom + '».';
-    return 'Para «' + MULT[k] + nom + '» hacen falta ' + k + ' localizadores.';
+    if (nl > k) return T('Hay {n} localizadores: hace falta «{p}».', { n: nl, p: pal + nom });
+    return T('Para «{p}» hacen falta {n} localizadores.', { p: MULT[k] + nom, n: k });
   }
 
   /* ================= Corrección ================= */
@@ -838,37 +858,42 @@
     op = op || {};
     var nm = obj.nm, v = normalizar(txt), notas = [];
     var exacto = nm.verdes.filter(function (g) { return limpio(g) === sinTildes(v); })[0];
+    // En euskera, el nombre sin el artículo final vale con una nota («butano» → «butanoa»)
+    if (!exacto && OL && OL.lang === 'eu') {
+      var sinA = nm.verdes.filter(function (g) { return limpio(g) === sinTildes(v) + 'a'; })[0];
+      if (sinA) return { estado: 'ok', notas: [T('Falta el artículo -a al final del nombre: «{n}».', { n: sinA })] };
+    }
     if (exacto) {
-      if (exacto !== v && sinTildes(exacto) === sinTildes(v)) notas.push('Ojo con las tildes: se escribe «' + exacto + '».');
+      if (exacto !== v && sinTildes(exacto) === sinTildes(v)) notas.push(T('Ojo con las tildes: se escribe «{n}».', { n: exacto }));
       return { estado: 'ok', notas: notas, retenido: exacto !== nm.nombre ? exacto : null };
     }
-    var r = interpretar(txt);
-    if (r.error) return { estado: 'bad', tit: 'No reconozco ese nombre', linea: r.error, falta: r.falta };
+    var r = interpretar(OL ? OL.ES(txt) : txt);
+    if (r.error) return { estado: 'bad', tit: T('No reconozco ese nombre'), linea: r.error, falta: r.falta };
     var igual = r.cands.filter(function (c) { return iguales(c.mol, obj.mol); })[0];
     if (!igual) {
       if (r.faltaLoc && !r.unico) {
         var alt = r.cands.slice(0, 2).map(function (c) { var x = nombrar(c.mol); return x.nombre; }).filter(Boolean);
-        return { estado: 'bad', tit: 'Falta un localizador', linea: 'Tal como está, «' + v + '» puede ser ' + alt.map(function (a) { return '<b>' + a + '</b>'; }).join(' o ') + ', entre otras. Indica en qué carbono va cada grupo.', usuario: r.cands[0] };
+        return { estado: 'bad', tit: T('Falta un localizador'), linea: T('Tal como está, «{v}» puede ser {a}, entre otras. Indica en qué carbono va cada grupo.', { v: v, a: alt.map(function (a) { return '<b>' + a + '</b>'; }).join(' ' + T('o') + ' ') }), usuario: r.cands[0] };
       }
       var su = r.cands[0], nu = nombrar(su.mol);
       var ft = formula(obj.mol), fu = formula(su.mol), mismo = JSON.stringify(ordenar(ft)) === JSON.stringify(ordenar(fu));
-      var lin = (nu.nombre ? 'Tu nombre describe otra molécula' + (nu.nombre !== v ? ' (<b>' + nu.nombre + '</b>)' : '') + '. ' : 'Tu nombre describe otra molécula. ') +
-        (mismo ? 'Tiene los mismos átomos, colocados de otra forma: es un isómero.' : diferenciaFormula(fu, ft, 'Tu nombre', 'la de la pregunta'));
-      return { estado: 'bad', tit: 'Ese nombre es de otra molécula', linea: lin, usuario: su, otra: true };
+      var lin = (nu.nombre && nu.nombre !== v ? T('Tu nombre describe otra molécula (<b>{n}</b>).', { n: nu.nombre }) : T('Tu nombre describe otra molécula.')) + ' ' +
+        (mismo ? T('Tiene los mismos átomos, colocados de otra forma: es un isómero.') : diferenciaFormula(fu, ft, 'nombre'));
+      return { estado: 'bad', tit: T('Ese nombre es de otra molécula'), linea: lin, usuario: su, otra: true };
     }
     // La misma molécula con otro nombre: ¿qué ha fallado?
     var sp = r.sp, d = diagnosticoMismo(obj, sp, igual, r.faltaLoc);
     if (d) return { estado: 'bad', tit: d.tit, linea: d.linea, usuario: igual, diag: d.t };
-    if (r.sp.nota.indexOf('metilo') >= 0) return { estado: 'bad', tit: 'Casi', linea: 'Las ramas se escriben sin -o dentro del nombre: «metil», «etil»… Se escribe <b>' + nm.nombre + '</b>.' };
+    if (r.sp.nota.indexOf('metilo') >= 0) return { estado: 'bad', tit: T('Casi'), linea: T('Las ramas se escriben sin -o dentro del nombre: «metil», «etil»… Se escribe <b>{n}</b>.', { n: nm.nombre }) };
     var ant = sp.fl.ant.length || (r.faltaLoc && r.unico && !(sp.n <= 2));
-    if (sp.fl.ret && !ant) return { estado: 'ok', notas: ['Es un nombre tradicional que la IUPAC admite. El sistemático es <b>' + nm.nombre + '</b>.'] };
+    if (sp.fl.ret && !ant) return { estado: 'ok', notas: [T('Es un nombre tradicional que la IUPAC admite. El sistemático es <b>{n}</b>.', { n: nm.nombre })] };
     if (ant || (r.faltaLoc && r.unico)) {
-      if (op.antiguaVerde) return { estado: 'ok', notas: ['Con la norma actual se escribe <b>' + nm.nombre + '</b>.'] };
-      if (r.faltaLoc && !sp.fl.ant.length) return { estado: 'amb', tit: 'Vale, aunque falta el localizador', linea: 'Solo hay un sitio posible, pero la IUPAC de 2013 pide escribirlo: <b>' + nm.nombre + '</b>.' };
-      return { estado: 'amb', tit: 'Vale, pero con la norma antigua', linea: 'Con las recomendaciones de la IUPAC de 2013 se escribe <b>' + nm.nombre + '</b>.' };
+      if (op.antiguaVerde) return { estado: 'ok', notas: [T('Con la norma actual se escribe <b>{n}</b>.', { n: nm.nombre })] };
+      if (r.faltaLoc && !sp.fl.ant.length) return { estado: 'amb', tit: T('Vale, aunque falta el localizador'), linea: T('Solo hay un sitio posible, pero la IUPAC de 2013 pide escribirlo: <b>{n}</b>.', { n: nm.nombre }) };
+      return { estado: 'amb', tit: T('Vale, pero con la norma antigua'), linea: T('Con las recomendaciones de la IUPAC de 2013 se escribe <b>{n}</b>.', { n: nm.nombre }) };
     }
-    if (sinPuntuacion(v) === sinPuntuacion(nm.nombre)) return { estado: 'ok', notas: ['Ojo con los guiones y las comas: se escribe «' + nm.nombre + '».'] };
-    return { estado: 'bad', tit: 'Casi', linea: 'Es la misma molécula, pero se escribe <b>' + nm.nombre + '</b>.', usuario: igual };
+    if (sinPuntuacion(v) === sinPuntuacion(nm.nombre)) return { estado: 'ok', notas: [T('Ojo con los guiones y las comas: se escribe «{n}».', { n: nm.nombre })] };
+    return { estado: 'bad', tit: T('Casi'), linea: T('Es la misma molécula, pero se escribe <b>{n}</b>.', { n: nm.nombre }), usuario: igual };
   }
   function ordenar(f) { var o = {}; Object.keys(f).sort().forEach(function (k) { o[k] = f[k]; }); return o; }
   var NOM_EL = { C: ['carbono', 'carbonos'], H: ['hidrógeno', 'hidrógenos'], O: ['oxígeno', 'oxígenos'], N: ['nitrógeno', 'nitrógenos'], Cl: ['cloro', 'cloros'], Br: ['bromo', 'bromos'], I: ['yodo', 'yodos'], F: ['flúor', 'flúor'] };
@@ -876,7 +901,7 @@
     var difs = [];
     ['C', 'O', 'N', 'Cl', 'Br', 'I', 'F', 'H'].forEach(function (e) {
       var a = fu[e] || 0, b = ft[e] || 0;
-      if (a !== b && difs.length < 2) difs.push(quien + ' tiene ' + a + ' ' + NOM_EL[e][a === 1 ? 0 : 1] + ' y ' + otra + ', ' + b + '.');
+      if (a !== b && difs.length < 2) difs.push(T(quien === 'mol' ? 'Tu molécula tiene {a} {el} y la del nombre, {b}.' : 'Tu nombre tiene {a} {el} y la de la pregunta, {b}.', { a: a, b: b, el: T(NOM_EL[e][a === 1 ? 0 : 1]) }));
     });
     return difs.join(' ');
   }
@@ -890,93 +915,100 @@
       if (sp.ciclo ? (sp.sufCiclo === 'ol' || sp.sufCiclo === 'ona') : sp.padre !== 'benceno') lu.push(1);
       if (nm.padreAnillo) lc.push(1);
       lu.sort(function (a, b) { return a - b; }); lc.sort(function (a, b) { return a - b; });
-      if (!faltaLoc && lu.join() !== lc.join()) return { t: 'numeracion', tit: 'Revisa la numeración del anillo', linea: (nm.padreAnillo ? 'El carbono que lleva el grupo que da nombre (' + ({ fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH', ol: '–OH', ona: '=O' }[nm.padreAnillo]) + ') es el 1. ' : nm.tipoCiclo === 'eno' ? 'El doble enlace va entre el 1 y el 2. ' : '') + 'Se numera para que los localizadores sean lo más bajos posible: <b>' + lc.join(',') + '</b>' + (lu.length ? ', no ' + lu.join(',') : '') + '.' };
+      if (!faltaLoc && lu.join() !== lc.join()) return { t: 'numeracion', tit: T('Revisa la numeración del anillo'), linea: (nm.padreAnillo ? T('El carbono que lleva el grupo que da nombre ({g}) es el 1.', { g: { fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH', ol: '–OH', ona: '=O' }[nm.padreAnillo] }) + ' ' : nm.tipoCiclo === 'eno' ? T('El doble enlace va entre el 1 y el 2.') + ' ' : '') + (lu.length ? T('Se numera para que los localizadores sean lo más bajos posible: <b>{a}</b>, no {b}.', { a: lc.join(','), b: lu.join(',') }) : T('Se numera para que los localizadores sean lo más bajos posible: <b>{a}</b>.', { a: lc.join(',') })) };
       return ordenYAgrupar(sp, nm);
     }
     var ev = nm.ev, Lc = ev.L;
-    if (sp.n < Lc) return { t: 'cadena', tit: 'Esa no es la cadena principal', linea: 'Has tomado <b>' + sp.n + ' carbonos</b>, pero si sigues por una rama hay una cadena de <b>' + Lc + '</b>' + (nm.princ ? ' que también lleva ' + GRUPO_TXT[nm.princ] : '') + '.' };
+    if (sp.n < Lc) return { t: 'cadena', tit: T('Esa no es la cadena principal'), linea: nm.princ ? T('Has tomado <b>{a} carbonos</b>, pero si sigues por una rama hay una cadena de <b>{b}</b> que también lleva {g}.', { a: sp.n, b: Lc, g: T(GRUPO_TXT[nm.princ]) }) : T('Has tomado <b>{a} carbonos</b>, pero si sigues por una rama hay una cadena de <b>{b}</b>.', { a: sp.n, b: Lc }) };
     // Cuenta de grupos y enlaces múltiples en la cadena del alumno
     var kSuf = sp.suf ? sp.suf.L.length : 0, kMult = 0;
     sp.insat.forEach(function (x) { kMult += x.L.length; });
-    if (nm.princ && kSuf < ev.nPrinc) return { t: 'cadena', tit: 'La cadena principal debe llevar el grupo', linea: 'La cadena principal es la que lleva ' + (ev.nPrinc > 1 ? 'todos los grupos ' + GRUPO_CORTO[nm.princ] : GRUPO_TXT[nm.princ]) + ', aunque haya otra igual de larga.' };
-    if (kMult < ev.dob.length + ev.tri.length) return { t: 'cadena', tit: 'Esa no es la cadena principal', linea: 'Hay dos cadenas igual de largas: la principal es la que lleva el ' + (ev.tri.length && !ev.dob.length ? 'triple' : 'doble') + ' enlace.' };
+    if (nm.princ && kSuf < ev.nPrinc) return { t: 'cadena', tit: T('La cadena principal debe llevar el grupo'), linea: ev.nPrinc > 1 ? T('La cadena principal es la que lleva todos los grupos {g}, aunque haya otra igual de larga.', { g: GRUPO_CORTO[nm.princ] }) : T('La cadena principal es la que lleva {g}, aunque haya otra igual de larga.', { g: T(GRUPO_TXT[nm.princ]) }) };
+    if (kMult < ev.dob.length + ev.tri.length) return { t: 'cadena', tit: T('Esa no es la cadena principal'), linea: ev.tri.length && !ev.dob.length ? T('Hay dos cadenas igual de largas: la principal es la que lleva el triple enlace.') : T('Hay dos cadenas igual de largas: la principal es la que lleva el doble enlace.') };
     if (faltaLoc) return ordenYAgrupar(sp, nm);
     var locsSuf = sp.suf && !TERMINAL[sp.suf.t] ? sp.suf.L.slice().sort(function (a, b) { return a - b; }) : [];
     var cSuf = nm.princ && !TERMINAL[nm.princ] ? ev.locP : [];
-    if (locsSuf.join() !== cSuf.join()) return { t: 'numeracion', tit: 'Revisa la numeración', linea: 'Se numera desde el extremo más cercano ' + al(GRUPO_TXT[nm.princ]) + ': le toca el <b>' + cSuf.join(',') + '</b>, no el ' + locsSuf.join(',') + '.' };
+    if (locsSuf.join() !== cSuf.join()) return { t: 'numeracion', tit: T('Revisa la numeración'), linea: T('Se numera desde el extremo más cercano {g}: le toca el <b>{a}</b>, no el {b}.', { g: T(AL_TXT[nm.princ]), a: cSuf.join(','), b: locsSuf.join(',') }) };
     var lm = []; sp.insat.forEach(function (x) { lm = lm.concat(x.L); }); lm.sort(function (a, b) { return a - b; });
     var cm = ev.dob.concat(ev.tri).sort(function (a, b) { return a - b; });
-    if (lm.join() !== cm.join()) return { t: 'numeracion', tit: 'Revisa la numeración', linea: (nm.princ ? 'Con el grupo principal empatado, se' : 'Se') + ' numera desde el extremo más cercano al enlace múltiple: le toca el <b>' + cm.join(',') + '</b>, no el ' + lm.join(',') + '.' };
+    if (lm.join() !== cm.join()) return { t: 'numeracion', tit: T('Revisa la numeración'), linea: T(nm.princ ? 'Con el grupo principal empatado, se numera desde el extremo más cercano al enlace múltiple: le toca el <b>{a}</b>, no el {b}.' : 'Se numera desde el extremo más cercano al enlace múltiple: le toca el <b>{a}</b>, no el {b}.', { a: cm.join(','), b: lm.join(',') }) };
     var ld = [], cd = ev.dob; sp.insat.forEach(function (x) { if (x.o === 2) ld = ld.concat(x.L); }); ld.sort(function (a, b) { return a - b; });
-    if (ld.join() !== cd.join()) return { t: 'numeracion', tit: 'Revisa la numeración', linea: 'Si el doble y el triple enlace empatan, el doble lleva el número más bajo: <b>' + nm.nombre + '</b>.' };
+    if (ld.join() !== cd.join()) return { t: 'numeracion', tit: T('Revisa la numeración'), linea: T('Si el doble y el triple enlace empatan, el doble lleva el número más bajo: <b>{n}</b>.', { n: nm.nombre }) };
     var lp = []; sp.pref.forEach(function (p) { p.L.forEach(function (l) { if (l !== 'n') lp.push(+l); }); }); lp.sort(function (a, b) { return a - b; });
     var cp = ev.pref.filter(function (p) { return p.loc !== 'N'; }).map(function (p) { return p.loc; }).sort(function (a, b) { return a - b; });
     if (lp.join() !== cp.join()) {
       var empate = cmp(lp, cp) === 0;
-      return { t: 'numeracion', tit: 'Revisa la numeración', linea: empate ? 'Si los números empatan, el más bajo es para la rama que va antes por orden alfabético.' : (nm.princ || cm.length ? 'Con lo demás empatado, las' : 'Las') + ' ramas deben llevar los localizadores más bajos: <b>' + cp.join(',') + '</b> mejor que ' + lp.join(',') + '.' };
+      return { t: 'numeracion', tit: T('Revisa la numeración'), linea: empate ? T('Si los números empatan, el más bajo es para la rama que va antes por orden alfabético.') : T(nm.princ || cm.length ? 'Con lo demás empatado, las ramas deben llevar los localizadores más bajos: <b>{a}</b> mejor que {b}.' : 'Las ramas deben llevar los localizadores más bajos: <b>{a}</b> mejor que {b}.', { a: cp.join(','), b: lp.join(',') }) };
     }
     // Mismos números: ¿empate alfabético?
     var alfU = sp.pref.slice().sort(function (a, b) { return alfa(a.n, b.n); }).map(function (p) { return p.L.join(','); }).join('|');
     var porNom = {}; ev.pref.forEach(function (p) { (porNom[p.n] = porNom[p.n] || []).push(p.loc); });
     var alfC = Object.keys(porNom).sort(alfa).map(function (k) { return porNom[k].sort(function (a, b) { return a === 'N' ? -1 : a - b; }).join(','); }).join('|');
     var nomsU = sp.pref.map(function (p) { return p.n; }).sort(alfa).join(), nomsC = Object.keys(porNom).sort(alfa).join();
-    if (nomsU === nomsC && alfU.replace(/n/g, 'N') !== alfC) return { t: 'numeracion', tit: 'Revisa la numeración', linea: 'Los números empatan desde los dos extremos: entonces el más bajo es para la rama que va antes por orden alfabético.' };
+    if (nomsU === nomsC && alfU.replace(/n/g, 'N') !== alfC) return { t: 'numeracion', tit: T('Revisa la numeración'), linea: T('Los números empatan desde los dos extremos: entonces el más bajo es para la rama que va antes por orden alfabético.') };
     return ordenYAgrupar(sp, nm);
   }
   function ordenYAgrupar(sp, nm) {
     var noms = sp.pref.map(function (p) { return p.n; });
     var rep = noms.filter(function (x, i) { return noms.indexOf(x) !== i; })[0];
-    if (rep) return { t: 'agrupar', tit: 'Las ramas iguales van juntas', linea: 'Se juntan con di-, tri-…: <b>' + nm.nombre + '</b>.' };
+    if (rep) return { t: 'agrupar', tit: T('Las ramas iguales van juntas'), linea: T('Se juntan con di-, tri-…: <b>{n}</b>.', { n: nm.nombre }) };
     var ord = noms.slice().sort(alfa);
-    if (ord.join() !== noms.join()) return { t: 'orden', tit: 'Orden alfabético', linea: 'Los prefijos van por orden alfabético, sin contar di-, tri-…: <b>' + nm.nombre + '</b>.' };
+    if (ord.join() !== noms.join()) return { t: 'orden', tit: T('Orden alfabético'), linea: T('Los prefijos van por orden alfabético, sin contar di-, tri-…: <b>{n}</b>.', { n: nm.nombre }) };
     return null;
   }
 
   // Formular: compara lo construido con la molécula del nombre
   function corregirMolecula(obj, mol) {
     var ex = excesos(mol);
-    if (ex.length) return { estado: 'bad', tit: 'Hay un carbono con más de 4 enlaces', linea: 'Arregla el átomo marcado en rojo antes de comprobar.', valencia: true };
+    if (ex.length) return { estado: 'bad', tit: T('Hay un carbono con más de 4 enlaces'), linea: T('Arregla el átomo marcado en rojo antes de comprobar.'), valencia: true };
     if (iguales(mol, obj.mol)) return { estado: 'ok' };
     var nu = nombrar(mol), ft = formula(obj.mol), fu = formula(mol);
     var mismo = JSON.stringify(ordenar(ft)) === JSON.stringify(ordenar(fu));
-    var lin = nu.nombre ? 'Lo que has construido se llama <b>' + nu.nombre + '</b>. ' : '';
-    lin += mismo ? 'Tiene los mismos átomos que ' + obj.nm.nombre + ', colocados de otra forma.' : diferenciaFormula(fu, ft, 'Tu molécula', 'la del nombre');
-    return { estado: 'bad', tit: 'Esa no es la molécula del nombre', linea: lin, nombreU: nu.nombre || null };
+    var lin = nu.nombre ? T('Lo que has construido se llama <b>{n}</b>.', { n: nu.nombre }) + ' ' : '';
+    lin += mismo ? T('Tiene los mismos átomos que {n}, colocados de otra forma.', { n: obj.nm.nombre }) : diferenciaFormula(fu, ft, 'mol');
+    return { estado: 'bad', tit: T('Esa no es la molécula del nombre'), linea: lin, nombreU: nu.nombre || null };
   }
 
   /* ================= Pasos de «Ver por qué» ================= */
   function pasos(nm) {
-    var P = [];
+    var P = [], F = function (x) { return '<b>' + x + '</b>'; };
     if (nm.ciclo) {
-      var tc = nm.tipoCiclo, np = nm.ev.pref.length;
-      P.push('La cadena principal es el anillo de <b>' + nm.ciclo + ' C</b> → <b>ciclo' + RAIZ[nm.ciclo] + '</b>' + (tc === 'ol' ? ', con –OH: <b>' + nm.padre + '</b>' : tc === 'ona' ? ', con =O: <b>' + nm.padre + '</b>' : tc === 'eno' ? ', con un doble enlace: <b>' + nm.padre + '</b>' : ''));
-      if (tc !== 'ano') P.push((tc === 'eno' ? 'El doble enlace va entre el 1 y el 2' : 'El carbono del ' + (tc === 'ol' ? '–OH' : '=O') + ' es el 1') + (np ? '; se sigue por donde las ramas quedan con el número más bajo → <b>' + nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',') + '</b>' : ''));
-      else if (np > 1) P.push('Se numera el anillo para que las ramas tengan los números más bajos → <b>' + nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',') + '</b>');
-      else P.push(np ? 'Con una sola rama no hacen falta números' : 'No hay ramas ni grupos: no hacen falta números');
-      P.push(np ? 'Las ramas van delante, por orden alfabético → <b>' + nm.nombre + '</b>' : 'El nombre es <b>' + nm.nombre + '</b>');
+      var tc = nm.tipoCiclo, np = nm.ev.pref.length, cic = LX('ciclo' + RAIZ[nm.ciclo] + 'ano').replace(/(ano|à|ane|anoa)$/, '');
+      P.push(T('La cadena principal es el anillo de <b>{n} C</b> → <b>{c}</b>', { n: nm.ciclo, c: cic }) + (tc === 'ol' ? T(', con –OH: <b>{p}</b>', { p: nm.padre }) : tc === 'ona' ? T(', con =O: <b>{p}</b>', { p: nm.padre }) : tc === 'eno' ? T(', con un doble enlace: <b>{p}</b>', { p: nm.padre }) : ''));
+      var locs = nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',');
+      if (tc !== 'ano') P.push((tc === 'eno' ? T('El doble enlace va entre el 1 y el 2') : T('El carbono del {g} es el 1', { g: tc === 'ol' ? '–OH' : '=O' })) + (np ? T('; se sigue por donde las ramas quedan con el número más bajo → <b>{l}</b>', { l: locs }) : ''));
+      else if (np > 1) P.push(T('Se numera el anillo para que las ramas tengan los números más bajos → <b>{l}</b>', { l: locs }));
+      else P.push(np ? T('Con una sola rama no hacen falta números') : T('No hay ramas ni grupos: no hacen falta números'));
+      P.push(np ? T('Las ramas van delante, por orden alfabético → <b>{n}</b>', { n: nm.nombre }) : T('El nombre es <b>{n}</b>', { n: nm.nombre }));
       return P;
     }
     if (nm.anillo) {
       var pa = nm.padreAnillo;
-      P.push(pa ? 'El grupo ' + ({ fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH' }[pa]) + ' unido al anillo da el nombre → <b>' + nm.padre + '</b>' : 'La cadena principal es el anillo de benceno → <b>benceno</b>');
-      if (nm.ev.pref.length > 1 || (pa && nm.ev.pref.length)) P.push((pa ? 'Su carbono es el 1; ' : '') + 'se numera el anillo para que los grupos tengan los números más bajos → <b>' + nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',') + '</b>');
-      else P.push('Con un solo grupo no hacen falta números');
-      P.push(nm.ev.pref.length ? 'Los grupos van delante, por orden alfabético → <b>' + nm.nombre + '</b>' : 'El nombre es <b>' + nm.nombre + '</b>');
+      P.push(pa ? T('El grupo {g} unido al anillo da el nombre → <b>{p}</b>', { g: { fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH' }[pa], p: nm.padre }) : T('La cadena principal es el anillo de benceno → <b>{b}</b>', { b: LX('benceno') }));
+      var locs2 = nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',');
+      if (nm.ev.pref.length > 1 || (pa && nm.ev.pref.length)) P.push(T(pa ? 'Su carbono es el 1; se numera el anillo para que los grupos tengan los números más bajos → <b>{l}</b>' : 'Se numera el anillo para que los grupos tengan los números más bajos → <b>{l}</b>', { l: locs2 }));
+      else P.push(T('Con un solo grupo no hacen falta números'));
+      P.push(nm.ev.pref.length ? T('Los grupos van delante, por orden alfabético → <b>{n}</b>', { n: nm.nombre }) : T('El nombre es <b>{n}</b>', { n: nm.nombre }));
       return P;
     }
     var ev = nm.ev, pr = nm.princ && ev.nPrinc ? nm.princ : null, L = ev.L;
-    var lleva = pr ? (ev.nPrinc > 1 ? 'que lleva los grupos ' + GRUPO_CORTO[pr] : 'que lleva ' + GRUPO_TXT[pr]) : (ev.dob.length || ev.tri.length ? 'que lleva el ' + (ev.dob.length ? 'doble' : 'triple') + ' enlace' : '');
-    P.push('La cadena más larga ' + lleva + (lleva ? ' ' : '') + 'tiene <b>' + L + ' C</b> → <b>' + RAIZ[L] + '</b>' + (ev.dob.length || ev.tri.length ? ', con ' + (ev.dob.length ? (ev.dob.length > 1 ? 'dobles enlaces' : 'doble enlace') + (ev.tri.length ? ' y triple' : '') : 'triple enlace') : ''));
-    if (L <= 2 && nm.sinLoc) P.push('Con ' + L + ' C no hace falta numerar → <b>' + nm.padre + '</b>');
-    else if (pr && !TERMINAL[pr]) P.push('Se numera desde el extremo más cercano ' + al(GRUPO_TXT[pr]) + ': queda en el <b>' + ev.locP.join(',') + '</b> → <b>' + nm.padre + '</b>');
-    else if (pr) P.push('El C de ' + GRUPO_TXT[pr].replace('el grupo ', '') + ' es siempre el 1' + (ev.dob.length || ev.tri.length || ev.pref.length ? '; se numera desde ahí' : '') + ' → <b>' + nm.padre + '</b>');
-    else if (ev.dob.length || ev.tri.length) P.push('Se numera desde el extremo más cercano al enlace múltiple → <b>' + nm.padre + '</b>');
-    else if (ev.pref.length) P.push('Se numera desde el extremo que da a las ramas los números más bajos → <b>' + ev.pref.map(function (p) { return p.loc; }).sort(function (a, b) { return a - b; }).join(',') + '</b>');
-    else P.push('Sin grupos ni ramas no hace falta numerar → <b>' + nm.padre + '</b>');
+    var raizL = LX(RAIZ[L] + 'ano').replace(/(ano|à|ane|anoa)$/, '');
+    var conMult = ev.dob.length || ev.tri.length ? (ev.dob.length ? (ev.dob.length > 1 ? (ev.tri.length ? T(', con dobles enlaces y triple') : T(', con dobles enlaces')) : (ev.tri.length ? T(', con doble enlace y triple') : T(', con doble enlace'))) : T(', con triple enlace')) : '';
+    var v1 = { L: L, r: raizL, g: pr ? (ev.nPrinc > 1 ? GRUPO_CORTO[pr] : T(GRUPO_TXT[pr])) : '' };
+    P.push((pr ? T(ev.nPrinc > 1 ? 'La cadena más larga que lleva los grupos {g} tiene <b>{L} C</b> → <b>{r}</b>' : 'La cadena más larga que lleva {g} tiene <b>{L} C</b> → <b>{r}</b>', v1)
+      : ev.dob.length || ev.tri.length ? T(ev.dob.length ? 'La cadena más larga que lleva el doble enlace tiene <b>{L} C</b> → <b>{r}</b>' : 'La cadena más larga que lleva el triple enlace tiene <b>{L} C</b> → <b>{r}</b>', v1)
+      : T('La cadena más larga tiene <b>{L} C</b> → <b>{r}</b>', v1)) + conMult);
+    if (L <= 2 && nm.sinLoc) P.push(T('Con {L} C no hace falta numerar → <b>{p}</b>', { L: L, p: nm.padre }));
+    else if (pr && !TERMINAL[pr]) P.push(T('Se numera desde el extremo más cercano {g}: queda en el <b>{l}</b> → <b>{p}</b>', { g: T(AL_TXT[pr]), l: ev.locP.join(','), p: nm.padre }));
+    else if (pr) P.push(T(ev.dob.length || ev.tri.length || ev.pref.length ? 'El C de {g} es siempre el 1; se numera desde ahí → <b>{p}</b>' : 'El C de {g} es siempre el 1 → <b>{p}</b>', { g: GRUPO_CORTO[pr], p: nm.padre }));
+    else if (ev.dob.length || ev.tri.length) P.push(T('Se numera desde el extremo más cercano al enlace múltiple → <b>{p}</b>', { p: nm.padre }));
+    else if (ev.pref.length) P.push(T('Se numera desde el extremo que da a las ramas los números más bajos → <b>{l}</b>', { l: ev.pref.map(function (p) { return p.loc; }).sort(function (a, b) { return a - b; }).join(',') }));
+    else P.push(T('Sin grupos ni ramas no hace falta numerar → <b>{p}</b>', { p: nm.padre }));
     if (ev.pref.length) {
-      var desc = describirPref(ev.pref);
-      P.push('Lo que sobra ' + (ev.pref.length > 1 ? 'son ' : 'es ') + desc + (ev.pref.length > 1 && new Set(ev.pref.map(function (p) { return p.n; })).size > 1 ? ', por orden alfabético' : '') + ' → <b>' + nm.nombre + '</b>');
-    } else P.push('No hay ramas: el nombre es <b>' + nm.nombre + '</b>');
+      var desc = describirPref(ev.pref), varios = ev.pref.length > 1, alf = varios && new Set(ev.pref.map(function (p) { return p.n; })).size > 1;
+      P.push(T(varios ? (alf ? 'Lo que sobra son {d}, por orden alfabético → <b>{n}</b>' : 'Lo que sobra son {d} → <b>{n}</b>') : 'Lo que sobra es {d} → <b>{n}</b>', { d: desc, n: nm.nombre }));
+    } else P.push(T('No hay ramas: el nombre es <b>{n}</b>', { n: nm.nombre }));
+    void F;
     return P;
   }
   var PAL = { metil: ['un metilo', 'metilos'], etil: ['un etilo', 'etilos'], propil: ['un propilo', 'propilos'], butil: ['un butilo', 'butilos'], cloro: ['un cloro', 'cloros'], bromo: ['un bromo', 'bromos'], fluoro: ['un flúor', 'flúor'], yodo: ['un yodo', 'yodos'], hidroxi: ['un –OH', '–OH'], oxo: ['un =O', '=O'], amino: ['un –NH₂', '–NH₂'], metoxi: ['un metoxi', 'metoxi'], etoxi: ['un etoxi', 'etoxi'], propoxi: ['un propoxi', 'propoxi'], ciano: ['un –CN', '–CN'] };
@@ -985,15 +1017,15 @@
     var ks = Object.keys(por).sort(alfa);
     return ks.map(function (k) {
       var l = por[k], pal = PAL[k] || [k, k], enN = l[0] === 'N';
-      if (l.length === 1) return '<b>' + pal[0] + (enN ? ' en el N' : ' en el ' + l[0]) + '</b>';
-      return '<b>' + ['', '', 'dos', 'tres', 'cuatro'][l.length] + ' ' + pal[1] + (enN ? ' en el N' : ' en ' + l.join(',')) + '</b>';
-    }).join(' y ');
+      if (l.length === 1) return '<b>' + (enN ? T('{a} en el N', { a: T(pal[0]) }) : T('{a} en el {l}', { a: T(pal[0]), l: l[0] })) + '</b>';
+      return '<b>' + (enN ? T('{n} {a} en el N', { n: T(['', '', 'dos', 'tres', 'cuatro'][l.length]), a: T(pal[1]) }) : T('{n} {a} en {l}', { n: T(['', '', 'dos', 'tres', 'cuatro'][l.length]), a: T(pal[1]), l: l.join(',') })) + '</b>';
+    }).join(' ' + T('y') + ' ');
   }
 
   var API = {
     VAL: VAL, HAL: HAL, RAIZ: RAIZ, nueva: nueva, atomo: atomo, enlace: enlace, copia: copia, prep: prep, orden: orden, formula: formula, excesos: excesos,
     iso: iso, iguales: iguales, grupos: grupos, nombrar: nombrar, anilloSimple: anilloSimple, leer: leer, interpretar: interpretar, construir: construir,
-    corregirNombre: corregirNombre, corregirMolecula: corregirMolecula, pasos: pasos, sinTildes: sinTildes, normalizar: normalizar, GRUPO_CORTO: GRUPO_CORTO, GRUPO_TXT: GRUPO_TXT
+    corregirNombre: corregirNombre, corregirMolecula: corregirMolecula, pasos: pasos, sinTildes: sinTildes, normalizar: normalizar, GRUPO_CORTO: GRUPO_CORTO, GRUPO_TXT: GRUPO_TXT, LX: LX
   };
   raiz.QO = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

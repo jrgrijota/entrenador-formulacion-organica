@@ -1,6 +1,7 @@
 // Hoja imprimible de orgánica: modelos A y B emparejados, solucionario aparte y código que la reproduce.
 (function () {
   'use strict';
+  var tr = function (k, v) { if (window.i18n) return window.i18n.t(k, v); return v ? k.replace(/\{(\w+)\}/g, function (m, x) { return x in v ? v[x] : m; }) : k; };
   var A = window.__org, Q = window.QO, OD = window.OD, G = A.G;
   var $ = function (id) { return document.getElementById(id); };
   var LETRAS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin 0, 1, I ni O: no se confunden al copiarlas a mano
@@ -59,42 +60,42 @@
     } catch (e) { return ''; }
   }
   function dibujo(x, vista, z) {
-    return OD.estructura(x.I.mol, { vista: vista, fila: x.fila, fs: 22, u: 40, margen: 4, zoom: z || .62, aria: 'Estructura ' + (vista === 'esq' ? 'esquemática' : 'semidesarrollada') });
+    return OD.estructura(x.I.mol, { vista: vista, fila: x.fila, fs: 22, u: 40, margen: 4, zoom: z || .62, aria: tr(vista === 'esq' ? 'Estructura esquemática' : 'Estructura semidesarrollada') });
   }
   function cab(t, letra, sub) { return '<div class="cabh"><div><h4>' + t + '</h4><small>' + sub + '</small></div>' + (letra ? '<span class="modelo-l">' + letra + '</span>' : '') + '</div>'; }
-  function pie(letra) { return '<div class="pieh"><span>Entrenador de formulación orgánica · simulaciencia.es</span><span>Código <b>' + H.codigo + (letra ? '-' + letra : '') + '</b></span></div>'; }
+  function pie(letra) { return '<div class="pieh"><span>' + tr('Entrenador de formulación orgánica') + ' · simulaciencia.es</span><span>' + tr('Código') + ' <b>' + H.codigo + (letra ? '-' + letra : '') + '</b></span></div>'; }
   function subtitulo(S) {
     var n = S.fams.map(function (f) { return A.FAM[f].n.toLowerCase(); }), t = n.join(', ');
-    if (t.length > 88) t = n.length + ' familias';
+    if (t.length > 88) t = tr('{n} familias', { n: n.length });
     return t.charAt(0).toUpperCase() + t.slice(1) + ' · IUPAC 2013';
   }
   function paginaAlumno(S, letra, rot) {
     var mitad = H.n / 2, f = '', nmb = '';
     S.huecos.forEach(function (h, i) {
       var x = h[letra || 'A'];
-      if (!h.nombrar) f += '<li><span class="k">' + (i + 1) + '.</span><span class="n">' + A.esc(x.I.n) + '</span><span class="l"></span></li>';
+      if (!h.nombrar) f += '<li><span class="k">' + (i + 1) + '.</span><span class="n">' + A.esc(A.nomL(x.I)) + '</span><span class="l"></span></li>';
       else nmb += '<div class="ej-n"><span class="k">' + (i + 1) + '.</span><div class="dib">' + dibujo(x, h.vista) + '</div><span class="l"></span></div>';
     });
     var hayEsq = S.huecos.some(function (h) { return h.vista === 'esq'; });
-    return '<div class="a4' + (H.n > 24 ? ' denso' : '') + '"><span class="rot">' + rot + '</span>' + cab('Formulación orgánica', letra, subtitulo(S)) +
-      '<div class="datos"><span>Nombre</span><span>Curso</span><span>Fecha</span></div>' +
-      '<h5>Escribe la fórmula semidesarrollada</h5><ol class="lista-f">' + f + '</ol>' +
-      '<h5>Escribe el nombre' + (hayEsq ? ' <small>· en las fórmulas esquemáticas cada vértice y cada extremo es un carbono</small>' : '') + '</h5><div class="rej-n">' + nmb + '</div>' + pie(letra) + '</div>';
+    return '<div class="a4' + (H.n > 24 ? ' denso' : '') + '"><span class="rot">' + rot + '</span>' + cab(tr('Formulación orgánica'), letra, subtitulo(S)) +
+      '<div class="datos"><span>' + tr('Nombre') + '</span><span>' + tr('Curso') + '</span><span>' + tr('Fecha') + '</span></div>' +
+      '<h5>' + tr('Escribe la fórmula semidesarrollada') + '</h5><ol class="lista-f">' + f + '</ol>' +
+      '<h5>' + tr('Escribe el nombre') + (hayEsq ? ' <small>· ' + tr('en las fórmulas esquemáticas cada vértice y cada extremo es un carbono') + '</small>' : '') + '</h5><div class="rej-n">' + nmb + '</div>' + pie(letra) + '</div>';
   }
   function paginaSol(S, letra, rot) {
     var f = '', nmb = '';
     S.huecos.forEach(function (h, i) {
       var x = h[letra || 'A'], nm = x.I.nm;
-      if (!h.nombrar) f += '<li' + (x.I.nm.anillo ? ' class="con-dib"' : '') + '><span class="k">' + (i + 1) + '.</span><span class="n">' + A.esc(x.I.n) + '</span><span class="s semi">' + (x.I.nm.anillo ? dibujo(x, 'semi', .5) : semiTexto(x.I) || dibujo(x, 'semi', .5)) + '</span></li>';
+      if (!h.nombrar) f += '<li' + (x.I.nm.anillo ? ' class="con-dib"' : '') + '><span class="k">' + (i + 1) + '.</span><span class="n">' + A.esc(A.nomL(x.I)) + '</span><span class="s semi">' + (x.I.nm.anillo ? dibujo(x, 'semi', .5) : semiTexto(x.I) || dibujo(x, 'semi', .5)) + '</span></li>';
       else {
-        var otras = H.otras ? nm.verdes.filter(function (n) { return n !== x.I.n; }) : [];
-        nmb += '<li><span class="k">' + (i + 1) + '.</span><span class="s">' + A.esc(x.I.n) + (otras.length ? ' <small>· ' + otras.map(A.esc).join(' · ') + '</small>' : '') +
-          (H.otras && nm.antiguas.length ? ' <span class="marca-ambar">antigua: ' + A.esc(nm.antiguas[0]) + '</span>' : '') + '</span></li>';
+        var otras = H.otras ? nm.verdes.filter(function (n) { return n !== A.nomL(x.I); }) : [];
+        nmb += '<li><span class="k">' + (i + 1) + '.</span><span class="s">' + A.esc(A.nomL(x.I)) + (otras.length ? ' <small>· ' + otras.map(A.esc).join(' · ') + '</small>' : '') +
+          (H.otras && nm.antiguas.length ? ' <span class="marca-ambar">' + tr('antigua') + ': ' + A.esc(nm.antiguas[0]) + '</span>' : '') + '</span></li>';
       }
     });
-    return '<div class="a4 sol' + (H.n > 24 ? ' denso' : '') + '"><span class="rot">' + rot + '</span>' + cab('Soluciones · formulación orgánica', letra, subtitulo(S)) +
-      '<div class="datos uno"><span>' + (H.otras ? 'Otras formas válidas en gris. <span class="marca-ambar">antigua</span> = norma antigua que puedes aceptar.' : 'Nombres según las recomendaciones de la IUPAC de 2013.') + ' Una fórmula semidesarrollada vale escrita en cualquier orden si es la misma molécula.</span></div>' +
-      '<h5>Fórmulas</h5><ol class="lista-f">' + f + '</ol><h5>Nombres</h5><ol class="lista-s">' + nmb + '</ol>' + pie(letra) + '</div>';
+    return '<div class="a4 sol' + (H.n > 24 ? ' denso' : '') + '"><span class="rot">' + rot + '</span>' + cab(tr('Soluciones · formulación orgánica'), letra, subtitulo(S)) +
+      '<div class="datos uno"><span>' + (H.otras ? tr('Otras formas válidas en gris. <span class="marca-ambar">antigua</span> = norma antigua que puedes aceptar.') : tr('Nombres según las recomendaciones de la IUPAC de 2013.')) + ' ' + tr('Una fórmula semidesarrollada vale escrita en cualquier orden si es la misma molécula.') + '</span></div>' +
+      '<h5>' + tr('Fórmulas') + '</h5><ol class="lista-f">' + f + '</ol><h5>' + tr('Nombres') + '</h5><ol class="lista-s">' + nmb + '</ol>' + pie(letra) + '</div>';
   }
 
   var S = null;
@@ -106,17 +107,17 @@
     [['h-ab', H.ab], ['h-sol', H.sol], ['h-otras', H.otras]].forEach(function (p) { $(p[0]).setAttribute('aria-checked', p[1]); $(p[0]).querySelector('.interr').classList.toggle('off', !p[1]); });
     $('h-otras').disabled = !H.sol;
     if (document.activeElement !== $('h-codigo')) $('h-codigo').value = H.codigo;
-    var seg = [['A', H.ab ? 'Hoja A' : 'Hoja']]; if (H.ab) seg.push(['B', 'Hoja B']); if (H.sol && H.ab) seg.push(['S', 'Soluciones']);
+    var seg = [['A', tr(H.ab ? 'Hoja A' : 'Hoja')]]; if (H.ab) seg.push(['B', tr('Hoja B')]); if (H.sol && H.ab) seg.push(['S', tr('Soluciones')]);
     $('h-seg').innerHTML = seg.length > 1 ? seg.map(function (s) { return '<button type="button" role="radio" data-v="' + s[0] + '" class="' + (H.ver === s[0] ? 'on' : '') + '" aria-checked="' + (H.ver === s[0]) + '">' + s[1] + '</button>'; }).join('') : '';
     $('h-seg').hidden = seg.length < 2;
     var caras = 1 + (H.ab ? 1 : 0) + (H.sol ? (H.ab ? 2 : 1) : 0);
-    $('h-info').textContent = 'Blanco y negro · ' + caras + (caras === 1 ? ' página A4' : ' páginas A4');
+    $('h-info').textContent = tr('Blanco y negro') + ' · ' + tr(caras === 1 ? '{n} página A4' : '{n} páginas A4', { n: caras });
     var av = $('h-aviso'); av.hidden = !S.repetidas;
-    if (S.repetidas) av.textContent = 'Con las familias marcadas no hay moléculas distintas para tantos ejercicios: alguna se repite. Marca más familias o baja el número.';
+    if (S.repetidas) av.textContent = tr('Con las familias marcadas no hay moléculas distintas para tantos ejercicios: alguna se repite. Marca más familias o baja el número.');
     var lA = H.ab ? 'A' : '', pags = [];
-    pags.push(['A', paginaAlumno(S, lA, H.ab ? 'Hoja A · para el alumnado' : 'Hoja · para el alumnado')]);
-    if (H.sol) pags.push(['A S', paginaSol(S, lA, H.ab ? 'Soluciones A · para el profe' : 'Soluciones · para el profe')]);
-    if (H.ab) { pags.push(['B', paginaAlumno(S, 'B', 'Hoja B · para el alumnado')]); if (H.sol) pags.push(['B S', paginaSol(S, 'B', 'Soluciones B · para el profe')]); }
+    pags.push(['A', paginaAlumno(S, lA, tr(H.ab ? 'Hoja A · para el alumnado' : 'Hoja · para el alumnado'))]);
+    if (H.sol) pags.push(['A S', paginaSol(S, lA, tr(H.ab ? 'Soluciones A · para el profe' : 'Soluciones · para el profe'))]);
+    if (H.ab) { pags.push(['B', paginaAlumno(S, 'B', tr('Hoja B · para el alumnado'))]); if (H.sol) pags.push(['B S', paginaSol(S, 'B', tr('Soluciones B · para el profe'))]); }
     // En pantalla se ven dos caras a la vez; al imprimir salen todas, primero las del alumnado.
     var orden = { 'A': 0, 'B': 1, 'A S': 2, 'B S': 3 };
     pags.sort(function (a, b) { return orden[a[0]] - orden[b[0]]; });
@@ -128,7 +129,7 @@
     guardar();
   }
   function enlace() {
-    var u = location.origin + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + A.famParam() + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + '&n=' + H.n + (H.ab ? '' : '&ab=0') + (H.sol ? '' : '&sol=0') + (H.otras ? '' : '&otras=0');
+    var u = location.origin + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + A.famParam() + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + '&n=' + H.n + (H.ab ? '' : '&ab=0') + (H.sol ? '' : '&sol=0') + (H.otras ? '' : '&otras=0') + (A.LANG !== 'es' ? '&lang=' + A.LANG : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
 
@@ -143,10 +144,10 @@
   $('h-seg').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; H.ver = b.dataset.v; pintar(); };
   $('h-imprimir').onclick = function () {
     var b = this;
-    try { window.print(); } catch (e) { b.textContent = 'Usa Ctrl + P'; setTimeout(function () { b.textContent = 'Imprimir o guardar PDF'; }, 2500); }
+    try { window.print(); } catch (e) { b.textContent = tr('Usa Ctrl + P'); setTimeout(function () { b.textContent = tr('Imprimir o guardar PDF'); }, 2500); }
   };
   $('h-enlace').onclick = function () {
-    var b = this, v = enlace(), hecho = function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar enlace'; }, 1600); };
+    var b = this, v = enlace(), hecho = function () { b.textContent = tr('¡Copiado!'); setTimeout(function () { b.textContent = tr('Copiar enlace'); }, 1600); };
     var plan = function () { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); hecho(); } catch (e) { /* nada */ } t.remove(); };
     if (navigator.clipboard) navigator.clipboard.writeText(v).then(hecho, plan); else plan();
   };

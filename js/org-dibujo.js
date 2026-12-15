@@ -3,6 +3,7 @@
 // con la cadena principal iluminada y numerada, y visor 3D de bolas y varillas (lienzo 2D, sin WebGL).
 (function () {
   'use strict';
+  var tr = function (k, v) { if (window.i18n) return window.i18n.t(k, v); return v ? k.replace(/\{(\w+)\}/g, function (m, x) { return x in v ? v[x] : m; }) : k; };
   var Q = window.QO;
   var COL = { C: ['#4a6680', '#2b2940', '#1d1b2c'], O: ['#ff8d74', '#c63a25', '#8f2414'], N: ['#8fb0ff', '#2f55c4', '#1b2f7a'], Cl: ['#8fe0a8', '#2a9a57', '#14612a'],
     Br: ['#e6a896', '#a8482c', '#4a1a0c'], I: ['#cfa8f5', '#7a3fb8', '#3d1a66'], F: ['#a8f0e8', '#1f9d93', '#0c5a55'], H: ['#ffffff', '#e9edf1', '#8f9ba6'] };
@@ -196,13 +197,13 @@
       if (mal) {
         var ne = 0; m.nb[i].forEach(function (x) { ne += x.o; });
         ato += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (r + 9) + '" fill="rgba(255,107,107,.2)" stroke="#ff6b6b" stroke-width="4"/>' +
-          '<g transform="translate(' + (p[0] + r + 2) + ',' + (p[1] + r + 6) + ')"><rect x="0" y="-14" width="96" height="28" rx="14" fill="#ff6b6b"/><text x="48" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">' + Math.round(ne) + ' enlaces</text></g>';
+          '<g transform="translate(' + (p[0] + r + 2) + ',' + (p[1] + r + 6) + ')"><rect x="0" y="-14" width="96" height="28" rx="14" fill="#ff6b6b"/><text x="48" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">' + tr('{n} enlaces', { n: Math.round(ne) }) + '</text></g>';
         caja(p[0] + r + 50, p[1] + r + 6, 52);
       } else if (i === self.sel && !o.fijo) ato += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (r + 8) + '" fill="rgba(255,216,74,.18)" stroke="#ffb800" stroke-width="3.5"/>';
       if (self.nuevo.indexOf(i) >= 0 && !o.fijo) ato += '<circle class="aro-nuevo" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (r + (i === self.sel ? 14 : 7)) + '" fill="none" stroke="#ffb800" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
       var g = 'g' + e;
       var t = e === 'C' ? 'C' : etq(m, i), fsz = t.length > 2 ? 15 : t.length > 1 ? 17 : e === 'C' ? 23 : 20;
-      ato += '<g class="t-ato" data-a="' + i + '"' + (o.fijo ? '' : ' tabindex="0" role="button" aria-label="' + nombreAtomo(m, i) + (i === self.sel ? ', elegido' : '') + '"') + '><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="url(#' + g + ')" stroke="' + c[2] + '" stroke-width="2.5"/>' +
+      ato += '<g class="t-ato" data-a="' + i + '"' + (o.fijo ? '' : ' tabindex="0" role="button" aria-label="' + nombreAtomo(m, i) + (i === self.sel ? tr(', elegido') : '') + '"') + '><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="url(#' + g + ')" stroke="' + c[2] + '" stroke-width="2.5"/>' +
         '<ellipse cx="' + (p[0] - r * .32) + '" cy="' + (p[1] - r * .42) + '" rx="' + r * .34 + '" ry="' + r * .2 + '" fill="#fff" opacity=".18" transform="rotate(-28 ' + (p[0] - r * .32) + ' ' + (p[1] - r * .42) + ')"/>' +
         '<text x="' + p[0] + '" y="' + (p[1] + fsz * .36) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="600" fill="#fff">' + svgSub(t, fsz) + '</text></g>';
     });
@@ -212,17 +213,17 @@
       if (d && Q.VAL[m.a[this.sel].e] > 1) {
         var s = paso(d) * .64, gx = P[this.sel][0] + d[0] * s, gy = P[this.sel][1] + d[1] * s, libreG = true;
         for (var k = 0; k < P.length; k++) if (Math.hypot(P[k][0] - gx, P[k][1] - gy) < 46) libreG = false;
-        if (libreG) { ato += '<g class="t-mas" data-mas="1" tabindex="0" role="button" aria-label="Añadir un carbono"><circle cx="' + gx + '" cy="' + gy + '" r="22" fill="#fffaf0" stroke="#a3bdd4" stroke-width="2.5" stroke-dasharray="6 5"/><text x="' + gx + '" y="' + (gy + 7) + '" text-anchor="middle" font-size="18" font-weight="600" fill="#8fa9be">+C</text></g>'; caja(gx, gy, 26); }
+        if (libreG) { ato += '<g class="t-mas" data-mas="1" tabindex="0" role="button" aria-label="' + tr('Añadir un carbono') + '"><circle cx="' + gx + '" cy="' + gy + '" r="22" fill="#fffaf0" stroke="#a3bdd4" stroke-width="2.5" stroke-dasharray="6 5"/><text x="' + gx + '" y="' + (gy + 7) + '" text-anchor="middle" font-size="18" font-weight="600" fill="#8fa9be">+C</text></g>'; caja(gx, gy, 26); }
       }
     }
     var mw = o.minW || 760, mh = o.minH || 200, w = x1 - x0 + 24, h = y1 - y0 + 16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     var W = Math.max(mw, w), H = Math.max(mh, h);
     var defs = '<defs>' + Object.keys(COL).map(function (e) { return '<radialGradient id="g' + e + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + COL[e][0] + '"/><stop offset="1" stop-color="' + COL[e][1] + '"/></radialGradient>'; }).join('') + '</defs>';
-    return '<svg class="lienzo" viewBox="' + (cx - W / 2).toFixed(0) + ' ' + (cy - H / 2).toFixed(0) + ' ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '" role="group" aria-label="' + esc(o.aria || 'Constructor de la molécula') + '">' + defs + lin + hs + toque + ato + '</svg>';
+    return '<svg class="lienzo" viewBox="' + (cx - W / 2).toFixed(0) + ' ' + (cy - H / 2).toFixed(0) + ' ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '" role="group" aria-label="' + esc(o.aria || tr('Constructor de la molécula')) + '">' + defs + lin + hs + toque + ato + '</svg>';
   };
   function svgSub(t, fs) { return String(t).replace(/(\d+)/g, function (d) { return '<tspan font-size="' + Math.round(fs * .68) + '" dy="' + Math.round(fs * .22) + '">' + d + '</tspan><tspan dy="-' + Math.round(fs * .22) + '">​</tspan>'; }); }
   var NOMEL = { C: 'carbono', O: 'oxígeno', N: 'nitrógeno', Cl: 'cloro', Br: 'bromo', I: 'yodo', F: 'flúor' };
-  function nombreAtomo(m, i) { var h = Math.max(0, m.h[i]); return NOMEL[m.a[i].e] + (h ? ' con ' + h + ' H' : ''); }
+  function nombreAtomo(m, i) { var h = Math.max(0, m.h[i]); return h ? tr('{e} con {n} H', { e: tr(NOMEL[m.a[i].e]), n: h }) : tr(NOMEL[m.a[i].e]); }
 
   /* ======================= Semidesarrollada escrita ======================= */
   // Texto HTML de la fórmula semidesarrollada siguiendo la fila dibujada
@@ -298,7 +299,7 @@
       amina: '<b>N</b> unido a un C: amina',
       eter: '<b>O</b> entre dos C: éter'
     };
-    for (var k in T) if (g.G.some(function (x) { return x.t === k; })) return T[k];
+    for (var k in T) if (g.G.some(function (x) { return x.t === k; })) return tr(T[k]);
     return '';
   }
 

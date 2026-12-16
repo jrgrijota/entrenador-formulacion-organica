@@ -123,8 +123,8 @@
 .montaje .cab { gap: 10px; flex-wrap: wrap; text-align: left; }
 .montaje .cab b.nom { text-align: right; margin-left: auto; overflow-wrap: anywhere; }
 .montaje .dib { flex: 1; display: grid; place-items: center; padding: 6px 0 2px; min-height: 150px; }
-.montaje canvas { width: 100%; height: 230px; display: block; cursor: grab; border-radius: 10px; }
-.montaje canvas:active { cursor: grabbing; }
+.montaje canvas { width: 100%; height: 230px; display: block; cursor: pointer; border-radius: 10px; }
+.montaje canvas:active { cursor: pointer; }
 .montaje .pie3d { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
 .montajes.uno { grid-template-columns: 1fr; }
 .pasos.dos { grid-template-columns: repeat(2, 1fr); }

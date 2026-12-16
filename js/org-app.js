@@ -637,7 +637,7 @@
   // ---------- Ajustes ----------
   var dlg = $('ajustes');
   function enlaceClase() {
-    var u = location.origin + location.pathname + '?familias=' + famParam() + '&sentido=' + G.sentido + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + (G.antigua ? '&antigua=1' : '') + (G.verH ? '' : '&h=0') + (LANG !== 'es' ? '&lang=' + LANG : '');
+    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?familias=' + famParam() + '&sentido=' + G.sentido + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + (G.antigua ? '&antigua=1' : '') + (G.verH ? '' : '&h=0') + (LANG !== 'es' ? '&lang=' + LANG : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
   window.ENLACE_CLASE = enlaceClase;

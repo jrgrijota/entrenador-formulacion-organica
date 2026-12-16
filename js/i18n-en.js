@@ -504,5 +504,12 @@ window.I18N_EN = {
   "Tu progreso": "Your progress",
   "Se guarda solo en este navegador. No hay cuentas ni se envía nada.": "It is only saved in this browser. There are no accounts and nothing is sent.",
   "Nomenclatura según las recomendaciones de la IUPAC de 2013. No salen moléculas en las que la regla de cadena actual y la antigua dan nombres distintos.": "Nomenclature according to the 2013 IUPAC recommendations. Molecules for which the current and the old chain rule give different names never appear.",
-  "o": "or"
+  "o": "or",
+  "Instalar en este dispositivo": "Install on this device",
+  "Tenlo como una aplicación más: con su icono y también sin conexión.": "Keep it as an app: with its own icon, and it also works offline.",
+  "Instalar": "Install",
+  "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "On iPhone or iPad: tap Share, then “Add to Home Screen”.",
+  "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "It can't be installed from here: open it on its own in a tab and install it from there.",
+  "Abrir solo": "Open on its own",
+  "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Installed! You'll find it with your apps."
 };

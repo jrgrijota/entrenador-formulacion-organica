@@ -504,5 +504,13 @@ window.I18N_EU = {
   "Tu progreso": "Zure aurrerapena",
   "Se guarda solo en este navegador. No hay cuentas ni se envía nada.": "Nabigatzaile honetan bakarrik gordetzen da. Ez dago konturik eta ez da ezer bidaltzen.",
   "Nomenclatura según las recomendaciones de la IUPAC de 2013. No salen moléculas en las que la regla de cadena actual y la antigua dan nombres distintos.": "Nomenklatura IUPACen 2013ko gomendioen arabera. Ez da ateratzen egungo kate-arauak eta zaharrak izen desberdinak ematen dituzten molekularik.",
-  "o": "edo"
+  "o": "edo",
+  "Instalar en este dispositivo": "Instalatu gailu honetan",
+  "Tenlo como una aplicación más: con su icono y también sin conexión.": "Izan ezazu beste aplikazio bat bezala: bere ikonoarekin, eta konexiorik gabe ere bai.",
+  "Instalar": "Instalatu",
+  "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "iPhone edo iPad gailuan: sakatu Partekatu eta gero «Gehitu hasierako pantailan».",
+  "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Hemendik ezin da instalatu: ireki bakarrik fitxa batean eta instalatu handik.",
+  "Abrir solo": "Ireki bakarrik",
+  "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalatuta! Zure aplikazioen artean duzu jada.",
+  "Instalar como aplicación: con su icono y también sin conexión": "Instalatu aplikazio gisa: bere ikonoarekin, eta konexiorik gabe ere bai"
 };

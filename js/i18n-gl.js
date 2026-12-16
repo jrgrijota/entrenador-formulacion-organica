@@ -504,5 +504,13 @@ window.I18N_GL = {
   "Tu progreso": "O teu progreso",
   "Se guarda solo en este navegador. No hay cuentas ni se envía nada.": "Gárdase só neste navegador. Non hai contas nin se envía nada.",
   "Nomenclatura según las recomendaciones de la IUPAC de 2013. No salen moléculas en las que la regla de cadena actual y la antigua dan nombres distintos.": "Nomenclatura segundo as recomendacións da IUPAC de 2013. Non saen moléculas nas que a regra de cadea actual e a antiga dan nomes distintos.",
-  "o": "ou"
+  "o": "ou",
+  "Instalar en este dispositivo": "Instalar neste dispositivo",
+  "Tenlo como una aplicación más: con su icono y también sin conexión.": "Teno como unha aplicación máis: coa súa icona e tamén sen conexión.",
+  "Instalar": "Instalar",
+  "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "No iPhone ou no iPad: toca Compartir e despois «Engadir á pantalla de inicio».",
+  "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Desde aquí non se pode instalar: ábreo só nunha lapela e instálao desde alí.",
+  "Abrir solo": "Abrilo só",
+  "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Xa o tes entre as túas aplicacións.",
+  "Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicación: coa súa icona e tamén sen conexión"
 };

@@ -512,5 +512,6 @@ window.I18N_VA = {
   "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Des d'ací no es pot instal·lar: obri'l a soles en una pestanya i instal·la'l des d'allí.",
   "Abrir solo": "Obrir-lo a soles",
   "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instal·lat! Ja el tens entre les teues aplicacions.",
-  "Instalar como aplicación: con su icono y también sin conexión": "Instal·lar com a aplicació: amb la seua icona i també sense connexió"
+  "Instalar como aplicación: con su icono y también sin conexión": "Instal·lar com a aplicació: amb la seua icona i també sense connexió",
+  "Más simulaciones en simulaciencia.es": "Més simulacions a simulaciencia.es"
 };

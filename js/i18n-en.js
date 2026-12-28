@@ -512,5 +512,6 @@ window.I18N_EN = {
   "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "It can't be installed from here: open it on its own in a tab and install it from there.",
   "Abrir solo": "Open on its own",
   "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Installed! You'll find it with your apps.",
-  "Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline"
+  "Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline",
+  "Más simulaciones en simulaciencia.es": "More simulations at simulaciencia.es"
 };
